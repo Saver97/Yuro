@@ -82,7 +82,8 @@ class SearchViewModel extends ChangeNotifier {
     notifyListeners();
     if (query.isNotEmpty) search(query);
   }
-  void setTags({required Iterable<String> included, required Iterable<String> excluded}) {
+  void setTags({required String keyword, required Iterable<String> included, required Iterable<String> excluded}) {
+    _keyword = keyword.trim();
     _includedTags
       ..clear()
       ..addAll(included);

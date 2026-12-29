@@ -34,6 +34,7 @@ class _SearchScreenContentState extends State<SearchScreenContent> {
     final result = await showModalBottomSheet<Map<String, List<String>>>(context: context, isScrollControlled: true, builder: (_) => TagSelectorSheet(tags: vm.tags, included: vm.includedTags.toSet(), excluded: vm.excludedTags.toSet()));
     if (!mounted || result == null) return;
     vm.setTags(
+      keyword: _controller.text,
       included: result['included'] ?? const <String>[],
       excluded: result['excluded'] ?? const <String>[],
     );
