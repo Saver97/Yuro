@@ -62,9 +62,12 @@ class MiniPlayer extends StatelessWidget {
             );
           },
           child: Container(
-            height: height,
+            height: height + 8,
+            margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(
               color: Theme.of(context).colorScheme.surface,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: Theme.of(context).colorScheme.outlineVariant.withOpacity(.35)),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withOpacity(0.1),

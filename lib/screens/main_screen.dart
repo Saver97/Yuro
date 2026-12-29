@@ -13,13 +13,13 @@ import 'package:asmrapp/presentation/viewmodels/recommend_viewmodel.dart';
 import 'package:asmrapp/presentation/viewmodels/auth_viewmodel.dart';
 import 'package:asmrapp/presentation/viewmodels/playlists_viewmodel.dart';
 
-/// MainScreen 是应用的主界面，负责管理底部导航栏和对应的内容页面。
-/// 它采用了集中式的状态管理架构，所有子页面的 ViewModel 都在这里初始化和提供。
+/// MainScreen 鏄簲鐢ㄧ殑涓荤晫闈紝璐熻矗绠＄悊搴曢儴瀵艰埅鏍忓拰瀵瑰簲鐨勫唴瀹归〉闈€?
+/// 瀹冮噰鐢ㄤ簡闆嗕腑寮忕殑鐘舵€佺鐞嗘灦鏋勶紝鎵€鏈夊瓙椤甸潰鐨?ViewModel 閮藉湪杩欓噷鍒濆鍖栧拰鎻愪緵銆?
 ///
-/// 架构说明：
-/// 1. ViewModel 初始化：所有页面的 ViewModel 都在 MainScreen 中初始化，确保单一实例
-/// 2. 状态提供：通过 MultiProvider 将 ViewModel 提供给整个子树
-/// 3. 生命周期管理：负责所有 ViewModel 的创建和销毁
+/// 鏋舵瀯璇存槑锛?
+/// 1. ViewModel 鍒濆鍖栵細鎵€鏈夐〉闈㈢殑 ViewModel 閮藉湪 MainScreen 涓垵濮嬪寲锛岀‘淇濆崟涓€瀹炰緥
+/// 2. 鐘舵€佹彁渚涳細閫氳繃 MultiProvider 灏?ViewModel 鎻愪緵缁欐暣涓瓙鏍?
+/// 3. 鐢熷懡鍛ㄦ湡绠＄悊锛氳礋璐ｆ墍鏈?ViewModel 鐨勫垱寤哄拰閿€姣?
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
 
@@ -31,18 +31,18 @@ class _MainScreenState extends State<MainScreen> {
   final _pageController = PageController(initialPage: 1);
   int _currentIndex = 1;
 
-  // 集中管理所有页面的 ViewModel
-  // 这些 ViewModel 将通过 Provider 提供给子页面
+  // 闆嗕腑绠＄悊鎵€鏈夐〉闈㈢殑 ViewModel
+  // 杩欎簺 ViewModel 灏嗛€氳繃 Provider 鎻愪緵缁欏瓙椤甸潰
   late final HomeViewModel _homeViewModel;
   late final PopularViewModel _popularViewModel;
   late final RecommendViewModel _recommendViewModel;
   late final PlaylistsViewModel _playlistsViewModel;
 
-  final _titles = const ['收藏', '主页', '为你推荐', '热门作品'];
+  final _titles = const ['鏀惰棌', '涓婚〉', '涓轰綘鎺ㄨ崘', '鐑棬浣滃搧'];
 
-  // 页面内容列表
-  // 注意：这些页面不应该创建自己的 ViewModel 实例
-  // 而是应该通过 Provider.of 或 context.read 获取 MainScreen 提供的实例
+  // 椤甸潰鍐呭鍒楄〃
+  // 娉ㄦ剰锛氳繖浜涢〉闈笉搴旇鍒涘缓鑷繁鐨?ViewModel 瀹炰緥
+  // 鑰屾槸搴旇閫氳繃 Provider.of 鎴?context.read 鑾峰彇 MainScreen 鎻愪緵鐨勫疄渚?
   final _pages = const [
     PlaylistsContent(),
     HomeContent(),
@@ -53,8 +53,8 @@ class _MainScreenState extends State<MainScreen> {
   @override
   void initState() {
     super.initState();
-    // 初始化所有 ViewModel
-    // 注意初始化顺序，如果有依赖关系需要先初始化依赖项
+    // 鍒濆鍖栨墍鏈?ViewModel
+    // 娉ㄦ剰鍒濆鍖栭『搴忥紝濡傛灉鏈変緷璧栧叧绯婚渶瑕佸厛鍒濆鍖栦緷璧栭」
     _homeViewModel = HomeViewModel();
     _popularViewModel = PopularViewModel();
     _recommendViewModel = RecommendViewModel(
@@ -79,7 +79,7 @@ class _MainScreenState extends State<MainScreen> {
 
   @override
   void dispose() {
-    // 确保所有 ViewModel 都被正确释放
+    // 纭繚鎵€鏈?ViewModel 閮借姝ｇ‘閲婃斁
     _pageController.dispose();
     _homeViewModel.dispose();
     _popularViewModel.dispose();
@@ -91,8 +91,8 @@ class _MainScreenState extends State<MainScreen> {
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
-      // 通过 MultiProvider 将所有 ViewModel 提供给子树
-      // 这样子页面就可以通过 Provider.of 或 context.read 获取对应的 ViewModel
+      // 閫氳繃 MultiProvider 灏嗘墍鏈?ViewModel 鎻愪緵缁欏瓙鏍?
+      // 杩欐牱瀛愰〉闈㈠氨鍙互閫氳繃 Provider.of 鎴?context.read 鑾峰彇瀵瑰簲鐨?ViewModel
       providers: [
         ChangeNotifierProvider.value(value: _homeViewModel),
         ChangeNotifierProvider.value(value: _popularViewModel),
@@ -101,7 +101,7 @@ class _MainScreenState extends State<MainScreen> {
       ],
       child: Builder(
         builder: (context) {
-          // 根据当前页面获取对应的总数
+          // 鏍规嵁褰撳墠椤甸潰鑾峰彇瀵瑰簲鐨勬€绘暟
           final totalCount = _currentIndex == 1
               ? context.watch<HomeViewModel>().pagination?.totalCount
               : _currentIndex == 2
@@ -110,7 +110,7 @@ class _MainScreenState extends State<MainScreen> {
                       ? context.watch<PopularViewModel>().pagination?.totalCount
                       : null;
 
-          // 构建标题文本
+          // 鏋勫缓鏍囬鏂囨湰
           final title = totalCount != null
               ? '${_titles[_currentIndex]} (${totalCount})'
               : _titles[_currentIndex];
@@ -157,8 +157,9 @@ class _MainScreenState extends State<MainScreen> {
                 const MiniPlayer(),
                 NavigationBar(
                   height: 60,
-                  labelBehavior: NavigationDestinationLabelBehavior.alwaysHide,
-                  backgroundColor: Theme.of(context).colorScheme.surface,
+                  labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+                  backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
+                  indicatorColor: Theme.of(context).colorScheme.secondaryContainer,
                   elevation: 0,
                   selectedIndex: _currentIndex,
                   onDestinationSelected: _onTabTapped,
@@ -166,22 +167,22 @@ class _MainScreenState extends State<MainScreen> {
                     NavigationDestination(
                       icon: Icon(Icons.favorite_outline),
                       selectedIcon: Icon(Icons.favorite),
-                      label: '收藏',
+                      label: '鏀惰棌',
                     ),
                     NavigationDestination(
                       icon: Icon(Icons.home_outlined),
                       selectedIcon: Icon(Icons.home),
-                      label: '主页',
+                      label: '涓婚〉',
                     ),
                     NavigationDestination(
                       icon: Icon(Icons.recommend_outlined),
                       selectedIcon: Icon(Icons.recommend),
-                      label: '推荐',
+                      label: '鎺ㄨ崘',
                     ),
                     NavigationDestination(
                       icon: Icon(Icons.trending_up_outlined),
                       selectedIcon: Icon(Icons.trending_up),
-                      label: '热门',
+                      label: '鐑棬',
                     ),
                   ],
                 ),
@@ -192,4 +193,4 @@ class _MainScreenState extends State<MainScreen> {
       ),
     );
   }
-} 
+}

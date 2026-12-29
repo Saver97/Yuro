@@ -1,5 +1,6 @@
 import 'package:asmrapp/core/platform/lyric_overlay_manager.dart';
 import 'package:flutter/material.dart';
+import 'dart:ui';
 import 'package:get_it/get_it.dart';
 import 'package:asmrapp/presentation/viewmodels/player_viewmodel.dart';
 import 'package:asmrapp/widgets/player/player_controls.dart';
@@ -134,6 +135,21 @@ class _PlayerScreenState extends State<PlayerScreen> {
     );
   }
 
+  Widget _buildPlayerBackdrop() {
+    final cover = _viewModel.currentTrackInfo?.coverUrl;
+    return Stack(fit: StackFit.expand, children: [
+      if (cover != null && cover.isNotEmpty)
+        ImageFiltered(
+          imageFilter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
+          child: Image.network(cover, fit: BoxFit.cover),
+        ),
+      DecoratedBox(decoration: BoxDecoration(
+        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
+          colors: [Theme.of(context).colorScheme.surface.withOpacity(.72), Theme.of(context).scaffoldBackgroundColor.withOpacity(.98)]),
+      )),
+    ]);
+  }
+
   @override
   Widget build(BuildContext context) {
     final lyricManager = GetIt.I<LyricOverlayManager>();
@@ -188,8 +204,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
         backgroundColor: Colors.transparent,
         elevation: 0,
       ),
-      body: SafeArea(
-        child: Column(
+      body: Stack(children: [
+        Positioned.fill(child: _buildPlayerBackdrop()),
+        SafeArea(child: Column(
           children: [
             Expanded(
               child: GestureDetector(
@@ -216,8 +233,8 @@ class _PlayerScreenState extends State<PlayerScreen> {
               ),
             ),
           ],
-        ),
-      ),
+        )),
+      ]),
     );
   }
 }

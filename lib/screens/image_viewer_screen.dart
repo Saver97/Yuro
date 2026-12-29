@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:asmrapp/data/models/files/child.dart';
 import 'package:asmrapp/utils/media_file_type.dart';
+import 'package:asmrapp/data/services/api_service.dart';
+import 'package:get_it/get_it.dart';
 
 class ImageViewerScreen extends StatefulWidget {
   final List<Child> images;
@@ -42,10 +44,13 @@ class _ImageViewerScreenState extends State<ImageViewerScreen> {
           child: Center(
             child: url == null
                 ? const Icon(Icons.broken_image, color: Colors.white, size: 64)
-                : Image.network(url, fit: BoxFit.contain,
-                    loadingBuilder: (_, child, progress) => progress == null
-                        ? child
-                        : const Center(child: CircularProgressIndicator())),
+                : FutureBuilder(
+                    future: GetIt.I<ApiService>().getMediaBytes(url),
+                    builder: (_, snapshot) => snapshot.hasError
+                        ? const Icon(Icons.broken_image, color: Colors.white, size: 64)
+                        : !snapshot.hasData
+                            ? const Center(child: CircularProgressIndicator())
+                            : Image.memory(snapshot.data!, fit: BoxFit.contain)),
           ),
         );
       },

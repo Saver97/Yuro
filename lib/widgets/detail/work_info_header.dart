@@ -56,7 +56,7 @@ class WorkInfoHeader extends StatelessWidget {
             ),
             if (work.hasSubtitle == true)
               TagChip(
-                text: '瀛楀箷',
+                text: '字幕',
                 backgroundColor: Colors.blue.withOpacity(0.2),
                 textColor: Colors.blue[700],
               ),

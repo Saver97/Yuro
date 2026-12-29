@@ -19,7 +19,11 @@ class WorkCard extends StatelessWidget {
     
     return Card(
       clipBehavior: Clip.antiAlias,
-      elevation: isDark ? 0 : 1,
+      elevation: isDark ? 0 : 2,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant.withOpacity(.35)),
+      ),
       color: isDark 
           ? Theme.of(context).colorScheme.surfaceVariant
           : Theme.of(context).colorScheme.surface,

@@ -52,8 +52,32 @@ class _SearchScreenContentState extends State<SearchScreenContent> {
       ])),
     ])),
     Expanded(child: Consumer<SearchViewModel>(builder: (_, vm, __) {
-      final empty = vm.works.isEmpty ? Center(child: Text(vm.query.isEmpty ? '选择热门标签或输入关键词开始搜索' : '没有找到相关结果')) : null;
+      final empty = vm.works.isEmpty
+          ? _buildEmptyState(vm)
+          : null;
       return WorkGridView(works: vm.works, isLoading: vm.isLoading, error: vm.error, onRetry: _search, customEmptyWidget: empty, layoutStrategy: _layoutStrategy, scrollController: _scrollController, bottomWidget: vm.works.isNotEmpty ? PaginationControls(currentPage: vm.currentPage, totalPages: vm.totalPages, isLoading: vm.isLoading, onPageChanged: vm.loadPage) : null);
     }))
   ]));
+
+  Widget _buildEmptyState(SearchViewModel vm) {
+    if (vm.query.isNotEmpty) return const Center(child: Text('没有找到相关结果'));
+    final hotTags = vm.tags.take(12).toList();
+    return ListView(padding: const EdgeInsets.all(24), children: [
+      Text('开始探索', style: Theme.of(context).textTheme.headlineSmall),
+      const SizedBox(height: 8),
+      const Text('选择热门标签，或从最近搜索继续。'),
+      if (vm.history.isNotEmpty) ...[
+        const SizedBox(height: 24),
+        Text('最近搜索', style: Theme.of(context).textTheme.titleMedium),
+        const SizedBox(height: 8),
+        Wrap(spacing: 8, runSpacing: 8, children: vm.history.map((item) => ActionChip(label: Text(item), onPressed: () { _controller.text = item; vm.search(item); })).toList()),
+      ],
+      if (hotTags.isNotEmpty) ...[
+        const SizedBox(height: 24),
+        Text('热门标签', style: Theme.of(context).textTheme.titleMedium),
+        const SizedBox(height: 8),
+        Wrap(spacing: 8, runSpacing: 8, children: hotTags.map((tag) => ActionChip(label: Text(tag.displayName), onPressed: () { vm.setTag(tag.name); })).toList()),
+      ],
+    ]);
+  }
 }

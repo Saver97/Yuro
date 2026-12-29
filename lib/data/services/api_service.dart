@@ -2,6 +2,8 @@ import 'package:asmrapp/core/cache/recommendation_cache_manager.dart';
 import 'package:asmrapp/data/models/mark_status.dart';
 import 'package:asmrapp/data/models/playlists_with_exist_statu/playlists_with_exist_statu.dart';
 import 'package:dio/dio.dart';
+import 'dart:typed_data';
+import 'package:get_it/get_it.dart';
 import 'package:asmrapp/data/models/files/files.dart';
 import 'package:asmrapp/data/models/works/work.dart';
 import 'package:asmrapp/data/models/works/pagination.dart';
@@ -9,6 +11,7 @@ import 'package:asmrapp/utils/logger.dart';
 import 'package:asmrapp/data/services/interceptors/auth_interceptor.dart';
 import 'package:asmrapp/data/models/playlists_with_exist_statu/playlist.dart';
 import 'package:asmrapp/data/models/my_lists/my_playlists/my_playlists.dart';
+import 'package:asmrapp/data/repositories/auth_repository.dart';
 
 
 class WorksResponse {
@@ -29,11 +32,26 @@ class ApiService {
     _dio.interceptors.add(AuthInterceptor());
   }
 
+  Future<Map<String, String>> authHeaders() async {
+    final auth = await GetIt.I<AuthRepository>().getAuthData();
+    return auth?.token == null ? const {} : {'Authorization': 'Bearer ${auth!.token}'};
+  }
+
   Future<List<Map<String, dynamic>>> getAllTags() async {
     final response = await _dio.get('/tags/');
     final data = response.data;
     final list = data is List ? data : (data is Map ? (data['tags'] ?? data['data'] ?? []) : []);
     return (list as List).whereType<Map>().map((item) => Map<String, dynamic>.from(item)).toList();
+  }
+
+  Future<Uint8List> getMediaBytes(String url) async {
+    final response = await _dio.get<List<int>>(url, options: Options(responseType: ResponseType.bytes));
+    return Uint8List.fromList(response.data ?? const <int>[]);
+  }
+
+  Future<String> getTextContent(String url) async {
+    final response = await _dio.get<String>(url, options: Options(responseType: ResponseType.plain));
+    return response.data ?? '';
   }
 
   /// 获取作品文件列表

@@ -6,6 +6,7 @@ import 'package:asmrapp/data/models/tags/tag_item.dart';
 import 'package:asmrapp/data/repositories/tag_repository.dart';
 import 'package:asmrapp/data/services/api_service.dart';
 import 'package:asmrapp/utils/logger.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class SearchViewModel extends ChangeNotifier {
   final _apiService = GetIt.I<ApiService>();
@@ -36,9 +37,14 @@ class SearchViewModel extends ChangeNotifier {
   List<String> get history => List.unmodifiable(_history);
   List<TagItem> _tags = [];
   List<TagItem> get tags => List.unmodifiable(_tags);
+  final _prefs = GetIt.I<SharedPreferences>();
 
   Future<void> loadTags() async {
-    try { _tags = await _tagRepository.getTags(); notifyListeners(); } catch (e) { AppLogger.error('load tags failed', e); }
+    try {
+      _history = _prefs.getStringList('search.history') ?? [];
+      _tags = await _tagRepository.getTags();
+      notifyListeners();
+    } catch (e) { AppLogger.error('load tags failed', e); }
   }
   void initialize({String? keyword, List<String> tags = const []}) {
     _keyword = keyword ?? '';
@@ -73,6 +79,7 @@ class SearchViewModel extends ChangeNotifier {
       final response = await _apiService.searchWorks(keyword: request, page: page, order: _order, sort: _sort, hasSubtitle: _hasSubtitle);
       _works = response.works; _pagination = response.pagination; _currentPage = page;
       _history = [request, ..._history.where((item) => item != request)].take(15).toList();
+      await _prefs.setStringList('search.history', _history);
     } catch (e) { _error = e.toString(); AppLogger.error('search failed', e); }
     finally { _isLoading = false; notifyListeners(); }
   }

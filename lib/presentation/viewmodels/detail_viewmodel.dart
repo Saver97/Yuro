@@ -136,6 +136,7 @@ class DetailViewModel extends ChangeNotifier {
       return;
     }
     if (type == MediaFileType.video) {
+      await _audioService.pause();
       if (context.mounted) await Navigator.of(context).push(MaterialPageRoute(builder: (_) => VideoPlayerScreen(url: url, title: file.title ?? 'Video')));
       return;
     }
