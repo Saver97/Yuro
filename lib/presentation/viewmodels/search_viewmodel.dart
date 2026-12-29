@@ -102,3 +102,4 @@ class SearchViewModel extends ChangeNotifier {
     notifyListeners();
   }
 }
+
