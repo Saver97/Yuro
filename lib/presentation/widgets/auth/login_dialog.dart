@@ -14,6 +14,15 @@ class _LoginDialogState extends State<LoginDialog> {
   final _nameController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
+  String? _validationError;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.read<AuthViewModel>().clearError();
+    });
+  }
 
   @override
   void dispose() {
@@ -24,14 +33,27 @@ class _LoginDialogState extends State<LoginDialog> {
 
   Future<void> _handleLogin() async {
     final name = _nameController.text.trim();
+    final password = _passwordController.text;
+    if (name.isEmpty || password.isEmpty) {
+      setState(() {
+        _validationError = name.isEmpty ? '请输入用户名' : '请输入密码';
+      });
+      context.read<AuthViewModel>().clearError();
+      return;
+    }
+    setState(() => _validationError = null);
     AppLogger.info('LoginDialog: 尝试登录: name=$name');
-    
+
     final authVM = context.read<AuthViewModel>();
-    await authVM.login(name, _passwordController.text);
-    
+    authVM.clearError();
+    await authVM.login(name, password);
+
     if (mounted) {
       if (authVM.error == null) {
         AppLogger.info('LoginDialog: 登录成功，关闭对话框');
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('登录成功')),
+        );
         Navigator.of(context).pop();
       } else {
         AppLogger.error('LoginDialog: 登录失败: ${authVM.error}');
@@ -78,9 +100,10 @@ class _LoginDialogState extends State<LoginDialog> {
           const SizedBox(height: 8),
           Consumer<AuthViewModel>(
             builder: (context, authVM, _) {
-              if (authVM.error != null) {
+              final error = _validationError ?? authVM.error;
+              if (error != null) {
                 return Text(
-                  authVM.error!,
+                  error,
                   style: TextStyle(
                     color: Theme.of(context).colorScheme.error,
                   ),
@@ -115,4 +138,4 @@ class _LoginDialogState extends State<LoginDialog> {
       ],
     );
   }
-} 
+}

@@ -4,8 +4,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 class ThemeController extends ChangeNotifier {
   static const String _themeKey = 'theme_mode';
   static const String _seedKey = 'theme_seed';
-  static const seedColors = <Color>[Color(0xFF6750A4), Color(0xFF9A4522), Color(0xFF006874), Color(0xFF795900), Color(0xFF415F91)];
-  static const seedNames = <String>['紫藤', '樱桃', '海盐青', '琥珀金', '晴空蓝'];
+  static const seedColors = <Color>[Color(0xFF6750A4), Color(0xFF9C416B), Color(0xFF006874), Color(0xFF795900), Color(0xFF415F91)];
+  static const seedNames = <String>['薰衣草紫', '樱花粉', '海盐青', '琥珀金', '晴空蓝'];
   final SharedPreferences _prefs;
 
   ThemeController(this._prefs) {
@@ -23,7 +23,7 @@ class ThemeController extends ChangeNotifier {
 
   ThemeMode _themeMode = ThemeMode.system;
   int _seedIndex = 0;
-  
+
   ThemeMode get themeMode => _themeMode;
   int get seedIndex => _seedIndex;
   Color get seedColor => seedColors[_seedIndex];
@@ -39,10 +39,10 @@ class ThemeController extends ChangeNotifier {
   // 切换主题模式
   Future<void> setThemeMode(ThemeMode mode) async {
     if (_themeMode == mode) return;
-    
+
     _themeMode = mode;
     notifyListeners();
-    
+
     // 保存到持久化存储
     await _prefs.setString(_themeKey, mode.toString());
   }
@@ -55,4 +55,3 @@ class ThemeController extends ChangeNotifier {
     await setThemeMode(modes[nextIndex]);
   }
 }
-

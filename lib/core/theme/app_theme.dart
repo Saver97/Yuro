@@ -1,20 +1,20 @@
 import 'package:flutter/material.dart';
 import 'app_colors.dart';
 
-/// 搴旂敤涓婚閰嶇疆
+/// 应用主题配置
 class AppTheme {
-  // 绂佹瀹炰緥鍖?
+  // 禁止实例化
   const AppTheme._();
 
-  // 浜壊涓婚
+  // 亮色主题
   static ThemeData light({Color seed = const Color(0xFF6750A4)}) => ThemeData(
     useMaterial3: true,
     brightness: Brightness.light,
     colorScheme: ColorScheme.fromSeed(seedColor: seed, brightness: Brightness.light),
     scaffoldBackgroundColor: const Color(0xFFF8F7FB),
     splashFactory: InkSparkle.splashFactory,
-    
-    // Card涓婚
+
+    // Card 主题
     cardTheme: const CardTheme(
       elevation: 0,
       margin: EdgeInsets.symmetric(horizontal: 8, vertical: 6),
@@ -24,8 +24,8 @@ class AppTheme {
         borderRadius: BorderRadius.all(Radius.circular(12)),
       ),
     ),
-    
-    // AppBar涓婚
+
+    // AppBar 主题
     appBarTheme: const AppBarTheme(
       centerTitle: true,
       elevation: 0,
@@ -34,15 +34,15 @@ class AppTheme {
     ),
   );
 
-  // 鏆楄壊涓婚
+  // 暗色主题
   static ThemeData dark({Color seed = const Color(0xFF6750A4)}) => ThemeData(
     useMaterial3: true,
     brightness: Brightness.dark,
     colorScheme: ColorScheme.fromSeed(seedColor: seed, brightness: Brightness.dark),
     scaffoldBackgroundColor: const Color(0xFF121016),
     splashFactory: InkSparkle.splashFactory,
-    
-    // Card涓婚
+
+    // Card 主题
     cardTheme: const CardTheme(
       elevation: 0,
       margin: EdgeInsets.symmetric(horizontal: 8, vertical: 6),
@@ -52,8 +52,8 @@ class AppTheme {
         borderRadius: BorderRadius.all(Radius.circular(12)),
       ),
     ),
-    
-    // AppBar涓婚
+
+    // AppBar 主题
     appBarTheme: const AppBarTheme(
       centerTitle: true,
       elevation: 0,
@@ -62,4 +62,3 @@ class AppTheme {
     ),
   );
 }
-

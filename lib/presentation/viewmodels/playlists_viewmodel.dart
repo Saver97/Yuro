@@ -5,11 +5,13 @@ import 'package:asmrapp/data/models/my_lists/my_playlists/playlist.dart';
 import 'package:asmrapp/data/models/my_lists/my_playlists/pagination.dart';
 import 'package:asmrapp/data/services/api_service.dart';
 import 'package:asmrapp/utils/logger.dart';
+import 'package:asmrapp/presentation/viewmodels/auth_viewmodel.dart';
 import 'package:get_it/get_it.dart';
 
 class PlaylistsViewModel extends ChangeNotifier {
   final ApiService _apiService = GetIt.I<ApiService>();
-  
+  final AuthViewModel _authViewModel = GetIt.I<AuthViewModel>();
+
   List<Playlist>? _playlists;
   bool _isLoading = false;
   String? _error;
@@ -42,11 +44,45 @@ class PlaylistsViewModel extends ChangeNotifier {
       : null;
 
   PlaylistsViewModel() {
-    loadPlaylists();
+    _lastLoggedIn = _authViewModel.isLoggedIn;
+    _authViewModel.addListener(_onAuthChanged);
+    if (_authViewModel.isLoggedIn) {
+      loadPlaylists();
+    } else {
+      _error = '请先登录';
+    }
+  }
+
+  late bool _lastLoggedIn;
+
+  void _onAuthChanged() {
+    final loggedIn = _authViewModel.isLoggedIn;
+    if (loggedIn == _lastLoggedIn) return;
+    _lastLoggedIn = loggedIn;
+    if (loggedIn) {
+      _error = null;
+      loadPlaylists();
+    } else {
+      _playlists = [];
+      _pagination = null;
+      _currentPage = 1;
+      _selectedPlaylist = null;
+      _playlistWorks = [];
+      _worksPagination = null;
+      _worksCurrentPage = 1;
+      _error = '请先登录';
+      _worksError = '请先登录';
+      notifyListeners();
+    }
   }
 
   /// 加载播放列表
   Future<void> loadPlaylists({int page = 1}) async {
+    if (!_authViewModel.isLoggedIn) {
+      _error = '请先登录';
+      notifyListeners();
+      return;
+    }
     if (_isLoading) return;
     if (page < 1 || (totalPages != null && page > totalPages!)) return;
 
@@ -56,13 +92,14 @@ class PlaylistsViewModel extends ChangeNotifier {
 
     try {
       final response = await _apiService.getMyPlaylists(page: page);
+      if (!_authViewModel.isLoggedIn) return;
       _playlists = response.playlists;
       _pagination = response.pagination;
       _currentPage = page;
       AppLogger.info('第$page页播放列表加载成功: ${_playlists?.length ?? 0}个播放列表');
     } catch (e) {
       AppLogger.error('加载播放列表失败', e);
-      _error = e.toString();
+      _error = _authViewModel.isLoggedIn ? e.toString() : '请先登录';
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -82,7 +119,7 @@ class PlaylistsViewModel extends ChangeNotifier {
     _worksPagination = null;
     _worksCurrentPage = 1;
     notifyListeners();
-    
+
     await loadPlaylistWorks();
   }
 
@@ -98,6 +135,11 @@ class PlaylistsViewModel extends ChangeNotifier {
 
   /// 加载播放列表作品
   Future<void> loadPlaylistWorks({int page = 1}) async {
+    if (!_authViewModel.isLoggedIn) {
+      _worksError = '请先登录';
+      notifyListeners();
+      return;
+    }
     if (_loadingWorks || _selectedPlaylist == null) return;
     if (page < 1 || (worksTotalPages != null && page > worksTotalPages!)) return;
 
@@ -110,14 +152,15 @@ class PlaylistsViewModel extends ChangeNotifier {
         playlistId: _selectedPlaylist!.id!,
         page: page,
       );
-      
+
+      if (!_authViewModel.isLoggedIn) return;
       _playlistWorks = response.works;
-      _worksPagination = response.pagination as Pagination?;
+      _worksPagination = response.pagination;
       _worksCurrentPage = page;
       AppLogger.info('第$page页播放列表作品加载成功: ${response.works.length}个作品');
     } catch (e) {
       AppLogger.error('加载播放列表作品失败', e);
-      _worksError = e.toString();
+      _worksError = _authViewModel.isLoggedIn ? e.toString() : '请先登录';
     } finally {
       _loadingWorks = false;
       notifyListeners();
@@ -141,7 +184,8 @@ class PlaylistsViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
+    _authViewModel.removeListener(_onAuthChanged);
     AppLogger.info('销毁 PlaylistsViewModel');
     super.dispose();
   }
-} 
+}

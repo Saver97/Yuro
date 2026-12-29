@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:asmrapp/data/models/files/child.dart';
 import 'package:asmrapp/utils/logger.dart';
 import 'package:asmrapp/utils/file_size_formatter.dart';

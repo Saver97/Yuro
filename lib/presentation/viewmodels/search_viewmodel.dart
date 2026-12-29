@@ -91,4 +91,3 @@ class SearchViewModel extends ChangeNotifier {
   Future<void> loadPage(int page) async { if (query.isNotEmpty) await search(query, page: page); }
   void clear() { _works = []; _keyword = ''; _includedTags.clear(); _excludedTags.clear(); _error = null; _pagination = null; _currentPage = 1; notifyListeners(); }
 }
-

@@ -5,7 +5,7 @@ import '../../utils/logger.dart';
 class AuthService {
   final Dio _dio;
 
-  AuthService() 
+  AuthService()
     : _dio = Dio(BaseOptions(
         baseUrl: 'https://api.asmr.one/api',
       ));
@@ -13,7 +13,7 @@ class AuthService {
   Future<AuthResp> login(String name, String password) async {
     try {
       AppLogger.info('开始登录请求: name=$name');
-      final response = await _dio.post('/auth/me', 
+      final response = await _dio.post('/auth/me',
         data: {
           'name': name,
           'password': password,
@@ -39,4 +39,19 @@ class AuthService {
       throw Exception('登录失败: $e');
     }
   }
-} 
+
+  Future<AuthResp> verifySession(String token) async {
+    final response = await _dio.get(
+      '/auth/me',
+      options: Options(headers: {'Authorization': 'Bearer $token'}),
+    );
+    if (response.statusCode != 200 || response.data is! Map) {
+      throw DioException(
+        requestOptions: response.requestOptions,
+        response: response,
+        type: DioExceptionType.badResponse,
+      );
+    }
+    return AuthResp.fromJson(Map<String, dynamic>.from(response.data as Map));
+  }
+}

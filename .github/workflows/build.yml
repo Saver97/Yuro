@@ -1,4 +1,4 @@
-﻿name: Build Android APK
+name: Build Android APK
 
 on:
   push:
@@ -54,6 +54,34 @@ jobs:
             echo "keyAlias=$key_alias"
             echo "storeFile=upload-keystore.jks"
           } > android/key.properties
+      - name: Check Dart source encoding
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+
+          bad = []
+          for path in Path('lib').rglob('*.dart'):
+              raw = path.read_bytes()
+              issues = []
+              if b'\xef\xbb\xbf' in raw:
+                  issues.append('UTF-8 BOM')
+              try:
+                  text = raw.decode('utf-8')
+              except UnicodeDecodeError as exc:
+                  issues.append(f'invalid UTF-8: {exc}')
+                  text = ''
+              if '\ufffd' in text:
+                  issues.append('U+FFFD replacement character')
+              if any('\ue000' <= ch <= '\uf8ff' for ch in text):
+                  issues.append('PUA character U+E000..U+F8FF')
+              if issues:
+                  bad.append(f"{path}: {', '.join(issues)}")
+
+          if bad:
+              print('\n'.join(bad))
+              raise SystemExit('Dart source encoding check failed')
+          print('Dart source encoding check passed')
+          PY
       - name: Analyze
         run: flutter analyze --no-fatal-infos --no-fatal-warnings
       - name: Build release APK

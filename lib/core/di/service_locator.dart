@@ -81,6 +81,7 @@ Future<void> setupServiceLocator() async {
 
   // 等待 AuthViewModel 完成初始化
   await getIt<AuthViewModel>().loadSavedAuth();
+  await getIt<AuthViewModel>().verifySession();
 
   // 添加字幕服务注册
   getIt.registerLazySingleton<ISubtitleService>(

@@ -20,7 +20,27 @@ class RecommendViewModel extends ChangeNotifier {
   bool _filterPanelExpanded = false;
 
   RecommendViewModel(this._authViewModel) : _apiService = GetIt.I<ApiService>() {
+    _lastLoggedIn = _authViewModel.isLoggedIn;
+    _authViewModel.addListener(_onAuthChanged);
     _loadFilterState();
+  }
+
+  late bool _lastLoggedIn;
+
+  void _onAuthChanged() {
+    final loggedIn = _authViewModel.isLoggedIn;
+    if (loggedIn == _lastLoggedIn) return;
+    _lastLoggedIn = loggedIn;
+    if (loggedIn) {
+      _error = null;
+      loadRecommendations(refresh: true);
+    } else {
+      _works = [];
+      _pagination = null;
+      _currentPage = 1;
+      _error = '请先登录';
+      notifyListeners();
+    }
   }
 
   // 加载筛选状态
@@ -84,10 +104,10 @@ class RecommendViewModel extends ChangeNotifier {
   Future<void> loadPage(int page) async {
     if (_isLoading) return;
     if (page < 1 || (totalPages != null && page > totalPages!)) return;
-    
+
     // 检查是否已登录
     final uuid = _authViewModel.recommenderUuid;
-    if (uuid == null) {
+    if (!_authViewModel.isLoggedIn || uuid == null || uuid.isEmpty) {
       _error = '请先登录';
       notifyListeners();
       return;
@@ -103,13 +123,16 @@ class RecommendViewModel extends ChangeNotifier {
         page: page,
         hasSubtitle: _hasSubtitle, // 添加字幕筛选参数
       );
+      if (!_authViewModel.isLoggedIn || _authViewModel.recommenderUuid != uuid) {
+        return;
+      }
       _works = response.works;
       _pagination = response.pagination;
       _currentPage = page;
       AppLogger.info('第$page页推荐列表加载成功: ${response.works.length}个作品');
     } catch (e) {
       AppLogger.error('加载推荐列表失败', e);
-      _error = e.toString();
+      _error = _authViewModel.isLoggedIn ? e.toString() : '请先登录';
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -123,7 +146,8 @@ class RecommendViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
+    _authViewModel.removeListener(_onAuthChanged);
     _saveFilterState(); // 在销毁时保存状态
     super.dispose();
   }
-} 
+}

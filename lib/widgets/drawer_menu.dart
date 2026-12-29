@@ -5,6 +5,7 @@ import 'package:asmrapp/presentation/viewmodels/auth_viewmodel.dart';
 import 'package:asmrapp/presentation/widgets/auth/login_dialog.dart';
 import 'package:asmrapp/screens/favorites_screen.dart';
 import 'package:asmrapp/screens/settings/cache_manager_screen.dart';
+import 'package:asmrapp/screens/settings/settings_screen.dart';
 import 'package:asmrapp/core/theme/theme_controller.dart';
 import 'package:asmrapp/core/platform/wakelock_controller.dart';
 import 'package:get_it/get_it.dart';
@@ -17,6 +18,30 @@ class DrawerMenu extends StatelessWidget {
       context: context,
       builder: (context) => const LoginDialog(),
     );
+  }
+
+  Future<void> _confirmLogout(BuildContext context, AuthViewModel authVM) async {
+    final shouldLogout = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('退出登录'),
+        content: const Text('确定要退出登录吗？'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('取消'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('退出'),
+          ),
+        ],
+      ),
+    );
+    if (shouldLogout == true && context.mounted) {
+      await authVM.logout();
+      if (context.mounted) Navigator.pop(context);
+    }
   }
 
   @override
@@ -52,11 +77,15 @@ class DrawerMenu extends StatelessWidget {
                   title: Text(
                     authVM.isLoggedIn ? authVM.username ?? '' : '登录',
                   ),
+                  subtitle: authVM.isLoggedIn ? const Text('已登录') : null,
+                  trailing: authVM.isLoggedIn
+                      ? const Icon(Icons.logout)
+                      : const Icon(Icons.login),
                   onTap: () {
-                    Navigator.pop(context);
                     if (authVM.isLoggedIn) {
-                      authVM.logout();
+                      _confirmLogout(context, authVM);
                     } else {
+                      Navigator.pop(context);
                       _showLoginDialog(context);
                     }
                   },
@@ -90,7 +119,10 @@ class DrawerMenu extends StatelessWidget {
               title: const Text(Strings.settings),
               onTap: () {
                 Navigator.pop(context);
-                // TODO: 导航到设置页面
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const SettingsScreen()),
+                );
               },
             ),
             ListTile(
@@ -176,4 +208,3 @@ class DrawerMenu extends StatelessWidget {
     );
   }
 }
-
