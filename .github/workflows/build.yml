@@ -90,7 +90,9 @@ jobs:
             exit 0
           fi
           while IFS= read -r line; do
-            [[ -n "$line" ]] && echo "::error title=flutter analyze::$line"
+            if [[ "$line" == *"error ?"* || "$line" == *"ERROR"* ]]; then
+              echo "::error title=flutter analyze::$line"
+            fi
           done < analyze.log
           exit 1
       - name: Build release APK
