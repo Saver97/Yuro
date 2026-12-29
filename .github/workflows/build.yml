@@ -1,1 +1,65 @@
-name: Build Android APKon:  push:    branches: [main]    tags: ['v*']  workflow_dispatch:permissions:  contents: readenv:  FLUTTER_VERSION: '3.27.4'jobs:  build-android:    runs-on: ubuntu-latest    steps:      - uses: actions/checkout@v4      - uses: actions/setup-java@v4        with:          distribution: zulu          java-version: '17'      - uses: subosito/flutter-action@v2        with:          flutter-version: ${{ env.FLUTTER_VERSION }}          channel: stable          cache: true      - name: Get dependencies        run: flutter pub get      - name: Prepare release signing        shell: bash        env:          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}        run: |          set -euo pipefail          if [[ -n "${KEYSTORE_BASE64:-}" ]]; then            echo "$KEYSTORE_BASE64" | base64 --decode > android/app/upload-keystore.jks            store_password="${KEY_STORE_PASSWORD:-changeit}"            key_password="${KEY_PASSWORD:-changeit}"            key_alias="${KEY_ALIAS:-upload}"          else            key_alias=upload            store_password=changeit            key_password=changeit            keytool -genkeypair -v -keystore android/app/upload-keystore.jks -storepass "$store_password" -keypass "$key_password" -alias "$key_alias" -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Yuro Mod, OU=Release, O=Saver97, L=, ST=, C=CN"          fi          {            echo "storePassword=$store_password"            echo "keyPassword=$key_password"            echo "keyAlias=$key_alias"            echo "storeFile=upload-keystore.jks"          } > android/key.properties      - name: Analyze        run: flutter analyze      - name: Build release APK        run: flutter build apk --release      - uses: actions/upload-artifact@v4        with:          name: yuro-mod-release-apk          path: build/app/outputs/flutter-apk/app-release.apk          if-no-files-found: error
+﻿name: Build Android APK
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: '3.27.4'
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: Get dependencies
+        run: flutter pub get
+      - name: Prepare release signing
+        shell: bash
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          if [[ -n "${KEYSTORE_BASE64:-}" ]]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > android/app/upload-keystore.jks
+            store_password="${KEY_STORE_PASSWORD:-changeit}"
+            key_password="${KEY_PASSWORD:-changeit}"
+            key_alias="${KEY_ALIAS:-upload}"
+          else
+            key_alias=upload
+            store_password=changeit
+            key_password=changeit
+            keytool -genkeypair -v -keystore android/app/upload-keystore.jks -storepass "$store_password" -keypass "$key_password" -alias "$key_alias" -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Yuro Mod, OU=Release, O=Saver97, L=, ST=, C=CN"
+          fi
+          {
+            echo "storePassword=$store_password"
+            echo "keyPassword=$key_password"
+            echo "keyAlias=$key_alias"
+            echo "storeFile=upload-keystore.jks"
+          } > android/key.properties
+      - name: Analyze
+        run: flutter analyze
+      - name: Build release APK
+        run: flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: yuro-mod-release-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
