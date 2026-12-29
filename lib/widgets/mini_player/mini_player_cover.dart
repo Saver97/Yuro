@@ -26,7 +26,7 @@ class MiniPlayerCover extends StatelessWidget {
         height: size,
         fit: BoxFit.cover,
         placeholder: (context, url) => _buildPlaceholder(context),
-        errorWidget: (context, url, error) => _buildErrorWidget(),
+        errorWidget: (context, url, error) => _buildErrorWidget(context),
       ),
     );
   }
@@ -72,7 +72,7 @@ class MiniPlayerCover extends StatelessWidget {
     );
   }
 
-  Widget _buildErrorWidget() {
+  Widget _buildErrorWidget(BuildContext context) {
     return Container(
       width: size,
       height: size,
