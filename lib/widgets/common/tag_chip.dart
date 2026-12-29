@@ -16,24 +16,26 @@ class TagChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final background =
+        backgroundColor ?? scheme.surfaceContainerHighest;
+    final foreground = textColor ?? scheme.onSurfaceVariant;
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(999),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
-          color: backgroundColor ?? Theme.of(context).colorScheme.surfaceContainerHighest,
+          color: background,
           borderRadius: BorderRadius.circular(999),
-          border: Border.all(
-            color: (backgroundColor ?? Theme.of(context).colorScheme.surfaceContainerHighest)
-                .withOpacity(0.35),
-          ),
+          border: Border.all(color: scheme.outlineVariant.withOpacity(.45)),
         ),
         child: Text(
           text,
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: textColor ?? Theme.of(context).colorScheme.onSurfaceVariant,
-                fontSize: 13,
+                color: foreground,
+                fontSize: 12,
+                height: 1.1,
               ),
         ),
       ),

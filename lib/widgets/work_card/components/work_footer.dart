@@ -11,21 +11,23 @@ class WorkFooter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final style = Theme.of(context).textTheme.bodySmall?.copyWith(
+          fontSize: 10,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        );
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          work.release ?? '',
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                fontSize: 10,
-              ),
+        Flexible(
+          child: Text(
+            work.release ?? '',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: style,
+          ),
         ),
-        Text(
-          '销量 ${work.dlCount ?? 0}',
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                fontSize: 10,
-              ),
-        ),
+        const SizedBox(width: 8),
+        Text('销量 ${work.dlCount ?? 0}', style: style),
       ],
     );
   }
