@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:asmrapp/presentation/viewmodels/search_viewmodel.dart';
 import 'package:asmrapp/widgets/work_grid_view.dart';
@@ -81,3 +81,4 @@ class _SearchScreenContentState extends State<SearchScreenContent> {
     ]);
   }
 }
+

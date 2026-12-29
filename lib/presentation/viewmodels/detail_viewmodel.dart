@@ -303,3 +303,4 @@ class DetailViewModel extends ChangeNotifier {
     super.dispose();
   }
 }
+

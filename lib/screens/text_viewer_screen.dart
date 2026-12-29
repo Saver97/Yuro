@@ -28,3 +28,4 @@ class _TextViewerScreenState extends State<TextViewerScreen> {
     }),
   );
 }
+

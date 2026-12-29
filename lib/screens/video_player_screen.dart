@@ -42,3 +42,4 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
         : _chewie == null ? const CircularProgressIndicator() : Chewie(controller: _chewie!)),
   );
 }
+
