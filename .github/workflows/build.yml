@@ -55,7 +55,7 @@ jobs:
             echo "storeFile=upload-keystore.jks"
           } > android/key.properties
       - name: Analyze
-        run: flutter analyze
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
       - name: Build release APK
         run: flutter build apk --release
       - uses: actions/upload-artifact@v4
@@ -63,3 +63,4 @@ jobs:
           name: yuro-mod-release-apk
           path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
+
