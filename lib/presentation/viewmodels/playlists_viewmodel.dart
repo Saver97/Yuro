@@ -155,7 +155,7 @@ class PlaylistsViewModel extends ChangeNotifier {
 
       if (!_authViewModel.isLoggedIn) return;
       _playlistWorks = response.works;
-      _worksPagination = response.pagination;
+      _worksPagination = response.pagination as Pagination?;
       _worksCurrentPage = page;
       AppLogger.info('第$page页播放列表作品加载成功: ${response.works.length}个作品');
     } catch (e) {
