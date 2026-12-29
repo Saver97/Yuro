@@ -29,6 +29,13 @@ class ApiService {
     _dio.interceptors.add(AuthInterceptor());
   }
 
+  Future<List<Map<String, dynamic>>> getAllTags() async {
+    final response = await _dio.get('/tags/');
+    final data = response.data;
+    final list = data is List ? data : (data is Map ? (data['tags'] ?? data['data'] ?? []) : []);
+    return (list as List).whereType<Map>().map((item) => Map<String, dynamic>.from(item)).toList();
+  }
+
   /// 获取作品文件列表
   Future<Files> getWorkFiles(String workId, {CancelToken? cancelToken}) async {
     try {
@@ -495,3 +502,4 @@ class ApiService {
     }
   }
 }
+
