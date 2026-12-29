@@ -38,7 +38,7 @@ class _MainScreenState extends State<MainScreen> {
   late final RecommendViewModel _recommendViewModel;
   late final PlaylistsViewModel _playlistsViewModel;
 
-  final _titles = const ['鏀惰棌', '涓婚〉', '涓轰綘鎺ㄨ崘', '鐑棬浣滃搧'];
+  final _titles = const ['收藏', '主页', '推荐', '热门作品'];
 
   // 椤甸潰鍐呭鍒楄〃
   // 娉ㄦ剰锛氳繖浜涢〉闈笉搴旇鍒涘缓鑷繁鐨?ViewModel 瀹炰緥
@@ -167,22 +167,22 @@ class _MainScreenState extends State<MainScreen> {
                     NavigationDestination(
                       icon: Icon(Icons.favorite_outline),
                       selectedIcon: Icon(Icons.favorite),
-                      label: '鏀惰棌',
+                      label: '收藏',
                     ),
                     NavigationDestination(
                       icon: Icon(Icons.home_outlined),
                       selectedIcon: Icon(Icons.home),
-                      label: '涓婚〉',
+                      label: '主页',
                     ),
                     NavigationDestination(
                       icon: Icon(Icons.recommend_outlined),
                       selectedIcon: Icon(Icons.recommend),
-                      label: '鎺ㄨ崘',
+                      label: '推荐',
                     ),
                     NavigationDestination(
                       icon: Icon(Icons.trending_up_outlined),
                       selectedIcon: Icon(Icons.trending_up),
-                      label: '鐑棬',
+                      label: '热门作品',
                     ),
                   ],
                 ),

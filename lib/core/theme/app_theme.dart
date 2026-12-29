@@ -7,10 +7,10 @@ class AppTheme {
   const AppTheme._();
 
   // 浜壊涓婚
-  static ThemeData get light => ThemeData(
+  static ThemeData light({Color seed = const Color(0xFF6750A4)}) => ThemeData(
     useMaterial3: true,
     brightness: Brightness.light,
-    colorScheme: AppColors.lightColorScheme,
+    colorScheme: ColorScheme.fromSeed(seedColor: seed, brightness: Brightness.light),
     scaffoldBackgroundColor: const Color(0xFFF8F7FB),
     splashFactory: InkSparkle.splashFactory,
     
@@ -35,10 +35,10 @@ class AppTheme {
   );
 
   // 鏆楄壊涓婚
-  static ThemeData get dark => ThemeData(
+  static ThemeData dark({Color seed = const Color(0xFF6750A4)}) => ThemeData(
     useMaterial3: true,
     brightness: Brightness.dark,
-    colorScheme: AppColors.darkColorScheme,
+    colorScheme: ColorScheme.fromSeed(seedColor: seed, brightness: Brightness.dark),
     scaffoldBackgroundColor: const Color(0xFF121016),
     splashFactory: InkSparkle.splashFactory,
     

@@ -35,8 +35,8 @@ class MyApp extends StatelessWidget {
         builder: (context, themeController, child) {
           return MaterialApp(
             title: Strings.appName,
-            theme: AppTheme.light,
-            darkTheme: AppTheme.dark,
+            theme: AppTheme.light(seed: themeController.seedColor),
+            darkTheme: AppTheme.dark(seed: themeController.seedColor),
             themeMode: themeController.themeMode,
             home: const MainScreen(),
             routes: {
@@ -58,3 +58,4 @@ class MyApp extends StatelessWidget {
     );
   }
 }
+

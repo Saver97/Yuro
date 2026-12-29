@@ -68,7 +68,7 @@ class _SearchScreenContentState extends State<SearchScreenContent> {
       const Text('选择热门标签，或从最近搜索继续。'),
       if (vm.history.isNotEmpty) ...[
         const SizedBox(height: 24),
-        Text('最近搜索', style: Theme.of(context).textTheme.titleMedium),
+        Row(children: [Expanded(child: Text('最近搜索', style: Theme.of(context).textTheme.titleMedium)), TextButton(onPressed: vm.clearHistory, child: const Text('清空'))]),
         const SizedBox(height: 8),
         Wrap(spacing: 8, runSpacing: 8, children: vm.history.map((item) => ActionChip(label: Text(item), onPressed: () { _controller.text = item; vm.search(item); })).toList()),
       ],

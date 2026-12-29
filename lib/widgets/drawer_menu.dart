@@ -115,7 +115,8 @@ class DrawerMenu extends StatelessWidget {
                 return ListTile(
                   leading: Icon(_getThemeIcon(themeController.themeMode)),
                   title: Text(_getThemeText(themeController.themeMode)),
-                  onTap: () => themeController.toggleThemeMode(),
+                  subtitle: Text('配色：${themeController.seedName}'),
+                  onTap: () => _showThemeOptions(context, themeController),
                 );
               },
             ),
@@ -157,4 +158,22 @@ class DrawerMenu extends StatelessWidget {
         return '深色模式';
     }
   }
+
+  void _showThemeOptions(BuildContext context, ThemeController controller) {
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (sheetContext) => SafeArea(child: ListView(shrinkWrap: true, children: [
+        const ListTile(title: Text('主题与配色'), subtitle: Text('选择 Material 3 颜色种子')),
+        for (var i = 0; i < ThemeController.seedColors.length; i++)
+          ListTile(
+            leading: CircleAvatar(backgroundColor: ThemeController.seedColors[i]),
+            title: Text(ThemeController.seedNames[i]),
+            trailing: i == controller.seedIndex ? const Icon(Icons.check) : null,
+            onTap: () { controller.setThemeSeed(i); Navigator.pop(sheetContext); },
+          ),
+        ListTile(leading: const Icon(Icons.brightness_auto), title: const Text('切换明暗模式'), onTap: () { controller.toggleThemeMode(); Navigator.pop(sheetContext); }),
+      ])),
+    );
+  }
 }
+

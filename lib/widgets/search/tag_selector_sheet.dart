@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:asmrapp/data/models/tags/tag_item.dart';
 
 class TagSelectorSheet extends StatefulWidget {
@@ -13,6 +13,18 @@ class _TagSelectorSheetState extends State<TagSelectorSheet> {
   late Set<String> included = {...widget.included};
   late Set<String> excluded = {...widget.excluded};
   String filter = '';
+  void _cycleTag(String name) {
+    setState(() {
+      if (included.contains(name)) {
+        included.remove(name);
+        excluded.add(name);
+      } else if (excluded.contains(name)) {
+        excluded.remove(name);
+      } else {
+        included.add(name);
+      }
+    });
+  }
   @override
   Widget build(BuildContext context) {
     final visible = widget.tags.where((tag) => tag.displayName.toLowerCase().contains(filter.toLowerCase())).take(120).toList();
@@ -23,10 +35,22 @@ class _TagSelectorSheetState extends State<TagSelectorSheet> {
         Expanded(child: ListView.builder(controller: controller, itemCount: visible.length, itemBuilder: (_, index) {
           final tag = visible[index];
           final state = included.contains(tag.name) ? 'Include' : excluded.contains(tag.name) ? 'Exclude' : 'None';
-          return ListTile(title: Text(tag.displayName), subtitle: Text('${tag.count} works'), trailing: Chip(label: Text(state), backgroundColor: state == 'Exclude' ? Theme.of(context).colorScheme.errorContainer : null), onTap: () => setState(() { excluded.remove(tag.name); included.add(tag.name); }), onLongPress: () => setState(() { included.remove(tag.name); excluded.add(tag.name); }));
+          return ListTile(
+            title: Text(tag.displayName),
+            subtitle: Text('${tag.count} works · tap cycles None / Include / Exclude'),
+            trailing: Chip(label: Text(state), backgroundColor: state == 'Exclude' ? Theme.of(context).colorScheme.errorContainer : null),
+            onTap: () => _cycleTag(tag.name),
+          );
         })),
-        Padding(padding: const EdgeInsets.all(12), child: Row(children: [Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel'))), const SizedBox(width: 12), Expanded(child: FilledButton(onPressed: () => Navigator.pop(context, <String, List<String>>{'included': included.toList(), 'excluded': excluded.toList()}), child: const Text('Apply')))])),
+        Padding(padding: const EdgeInsets.all(12), child: Row(children: [
+          TextButton(onPressed: () => setState(() { included.clear(); excluded.clear(); }), child: const Text('Reset')),
+          const Spacer(),
+          OutlinedButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+          const SizedBox(width: 12),
+          FilledButton(onPressed: () => Navigator.pop(context, <String, List<String>>{'included': included.toList(), 'excluded': excluded.toList()}), child: const Text('Apply')),
+        ])),
       ]),
     )));
   }
 }
+

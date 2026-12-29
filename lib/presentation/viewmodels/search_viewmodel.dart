@@ -46,6 +46,11 @@ class SearchViewModel extends ChangeNotifier {
       notifyListeners();
     } catch (e) { AppLogger.error('load tags failed', e); }
   }
+  Future<void> clearHistory() async {
+    _history = [];
+    await _prefs.remove('search.history');
+    notifyListeners();
+  }
   void initialize({String? keyword, List<String> tags = const []}) {
     _keyword = keyword ?? '';
     _includedTags
