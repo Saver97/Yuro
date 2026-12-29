@@ -271,3 +271,4 @@ class _SearchScreenContentState extends State<SearchScreenContent> {
     );
   }
 }
+
