@@ -54,6 +54,8 @@ dependencies:
   scrollable_positioned_list: ^0.3.8
   marquee: ^2.3.0
   wakelock_plus: ^1.2.8
+  video_player: ^2.9.2
+  chewie: ^1.8.5
 
 dev_dependencies:
   flutter_test:

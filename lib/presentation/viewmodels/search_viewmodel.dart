@@ -1,104 +1,81 @@
-import 'package:flutter/foundation.dart';
+﻿import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
 import 'package:asmrapp/data/models/works/work.dart';
 import 'package:asmrapp/data/models/works/pagination.dart';
+import 'package:asmrapp/data/models/tags/tag_item.dart';
+import 'package:asmrapp/data/repositories/tag_repository.dart';
 import 'package:asmrapp/data/services/api_service.dart';
 import 'package:asmrapp/utils/logger.dart';
 
 class SearchViewModel extends ChangeNotifier {
   final _apiService = GetIt.I<ApiService>();
-
+  final _tagRepository = GetIt.I<TagRepository>();
   List<Work> _works = [];
   List<Work> get works => _works;
-
   String _keyword = '';
   String get keyword => _keyword;
-
   bool _isLoading = false;
   bool get isLoading => _isLoading;
-
   String? _error;
   String? get error => _error;
-
   Pagination? _pagination;
-  int get totalPages =>
-      _pagination?.totalCount != null && _pagination?.pageSize != null
-          ? (_pagination!.totalCount! / _pagination!.pageSize!).ceil()
-          : 1;
+  int get totalPages => _pagination?.totalCount != null && _pagination?.pageSize != null ? (_pagination!.totalCount! / _pagination!.pageSize!).ceil() : 1;
   int _currentPage = 1;
   int get currentPage => _currentPage;
-
   bool _hasSubtitle = false;
   bool get hasSubtitle => _hasSubtitle;
-
-  String _order = 'create_date'; // 默认按创建时间
+  String _order = 'create_date';
   String get order => _order;
-
-  String _sort = 'desc'; // 默认降序
+  String _sort = 'desc';
   String get sort => _sort;
+  final List<String> _includedTags = [];
+  final List<String> _excludedTags = [];
+  List<String> get includedTags => List.unmodifiable(_includedTags);
+  List<String> get excludedTags => List.unmodifiable(_excludedTags);
+  List<String> _history = [];
+  List<String> get history => List.unmodifiable(_history);
+  List<TagItem> _tags = [];
+  List<TagItem> get tags => List.unmodifiable(_tags);
 
-  void toggleSubtitle() {
-    _hasSubtitle = !_hasSubtitle;
-    notifyListeners();
-    if (_keyword.isNotEmpty) {
-      search(_keyword);
-    }
+  Future<void> loadTags() async {
+    try { _tags = await _tagRepository.getTags(); notifyListeners(); } catch (e) { AppLogger.error('load tags failed', e); }
   }
-
-  void setOrder(String order, String sort) {
-    _order = order;
-    _sort = sort;
-    notifyListeners();
-    if (_keyword.isNotEmpty) {
-      search(_keyword);
-    }
+  void initialize({String? keyword, List<String> tags = const []}) {
+    _keyword = keyword ?? '';
+    _includedTags
+      ..clear()
+      ..addAll(tags);
+    if (_keyword.isNotEmpty || _includedTags.isNotEmpty) search(query);
   }
-
-  /// 执行搜索
-  Future<void> search(String keyword, {int page = 1}) async {
-    if (keyword.isEmpty) return;
-
-    _keyword = keyword;
-    _isLoading = true;
-    _error = null;
+  String get query => [
+    _keyword.trim(),
+    ..._includedTags.map((tag) => '\$tag:$tag\$'),
+    ..._excludedTags.map((tag) => '\$-tag:$tag\$'),
+  ].where((part) => part.isNotEmpty).join(' ');
+  void toggleSubtitle() { _hasSubtitle = !_hasSubtitle; notifyListeners(); if (query.isNotEmpty) search(query); }
+  void setOrder(String order, String sort) { _order = order; _sort = sort; notifyListeners(); if (query.isNotEmpty) search(query); }
+  void setTag(String tag, {bool excluded = false}) {
+    final target = excluded ? _excludedTags : _includedTags;
+    final other = excluded ? _includedTags : _excludedTags;
+    other.remove(tag);
+    if (target.contains(tag)) { target.remove(tag); } else { target.add(tag); }
     notifyListeners();
-
+    if (query.isNotEmpty) search(query);
+  }
+  void clearTag(String tag, {bool excluded = false}) { (excluded ? _excludedTags : _includedTags).remove(tag); notifyListeners(); if (query.isNotEmpty) search(query); }
+  Future<void> search(String value, {int page = 1}) async {
+    final next = value.trim();
+    if (next.isNotEmpty && next != query && !_includedTags.any((tag) => next == '\$tag:$tag\$')) _keyword = next;
+    final request = query;
+    if (request.isEmpty) { _works = []; _pagination = null; notifyListeners(); return; }
+    _isLoading = true; _error = null; notifyListeners();
     try {
-      AppLogger.info('搜索关键词: $keyword, 页码: $page');
-      final response = await _apiService.searchWorks(
-        keyword: keyword,
-        page: page,
-        order: _order,
-        sort: _sort,
-        hasSubtitle: _hasSubtitle, // 添加字幕过滤
-      );
-
-      _works = response.works;
-      _pagination = response.pagination;
-      _currentPage = page;
-      AppLogger.info('搜索成功: ${response.works.length}个结果');
-    } catch (e) {
-      AppLogger.error('搜索失败', e);
-      _error = e.toString();
-    } finally {
-      _isLoading = false;
-      notifyListeners();
-    }
+      final response = await _apiService.searchWorks(keyword: request, page: page, order: _order, sort: _sort, hasSubtitle: _hasSubtitle);
+      _works = response.works; _pagination = response.pagination; _currentPage = page;
+      _history = [request, ..._history.where((item) => item != request)].take(15).toList();
+    } catch (e) { _error = e.toString(); AppLogger.error('search failed', e); }
+    finally { _isLoading = false; notifyListeners(); }
   }
-
-  /// 加载指定页
-  Future<void> loadPage(int page) async {
-    if (_keyword.isEmpty) return;
-    await search(_keyword, page: page);
-  }
-
-  /// 清空搜索结果
-  void clear() {
-    _works = [];
-    _keyword = '';
-    _error = null;
-    _pagination = null;
-    _currentPage = 1;
-    notifyListeners();
-  }
+  Future<void> loadPage(int page) async { if (query.isNotEmpty) await search(query, page: page); }
+  void clear() { _works = []; _keyword = ''; _includedTags.clear(); _excludedTags.clear(); _error = null; _pagination = null; _currentPage = 1; notifyListeners(); }
 }

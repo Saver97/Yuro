@@ -13,6 +13,10 @@ import 'package:asmrapp/widgets/detail/playlist_selection_dialog.dart';
 import 'package:asmrapp/data/models/mark_status.dart';
 import 'package:asmrapp/widgets/detail/mark_selection_dialog.dart';
 import 'package:dio/dio.dart';
+import 'package:asmrapp/utils/media_file_type.dart';
+import 'package:asmrapp/screens/image_viewer_screen.dart';
+import 'package:asmrapp/screens/video_player_screen.dart';
+import 'package:asmrapp/screens/text_viewer_screen.dart';
 
 class DetailViewModel extends ChangeNotifier {
   late final ApiService _apiService;
@@ -117,32 +121,32 @@ class DetailViewModel extends ChangeNotifier {
   }
 
   Future<void> playFile(Child file, BuildContext context) async {
-    if (file.type?.toLowerCase() != 'audio') {
-      throw Exception('不支持的文件类型: ${file.type}');
-    }
-
-    if (file.mediaDownloadUrl == null) {
-      throw Exception('无法播放：文件URL不存在');
-    }
-
-    if (_files == null) {
-      throw Exception('文件列表未加载');
-    }
-
-    try {
-      final playbackContext = PlaybackContext(
-        work: work,
-        files: _files!,
-        currentFile: file,
-      );
-
-      await _audioService.playWithContext(playbackContext);
-    } catch (e) {
-      if (!_disposed) {
-        AppLogger.error('播放失败', e);
+    final type = mediaFileTypeOf(file);
+    final url = mediaUrlOf(file);
+    if (url == null) throw Exception('File URL is missing');
+    if (type == MediaFileType.image) {
+      final images = <Child>[];
+      void collect(Child node) {
+        if (mediaFileTypeOf(node) == MediaFileType.image && mediaUrlOf(node) != null) images.add(node);
+        for (final child in node.children ?? const <Child>[]) collect(child);
       }
-      rethrow;
+      for (final child in _files?.children ?? const <Child>[]) collect(child);
+      final index = images.indexWhere((item) => item.title == file.title && mediaUrlOf(item) == url);
+      if (context.mounted) await Navigator.of(context).push(MaterialPageRoute(builder: (_) => ImageViewerScreen(images: images.isEmpty ? [file] : images, initialIndex: index < 0 ? 0 : index)));
+      return;
     }
+    if (type == MediaFileType.video) {
+      if (context.mounted) await Navigator.of(context).push(MaterialPageRoute(builder: (_) => VideoPlayerScreen(url: url, title: file.title ?? 'Video')));
+      return;
+    }
+    if (type == MediaFileType.text) {
+      if (context.mounted) await Navigator.of(context).push(MaterialPageRoute(builder: (_) => TextViewerScreen(url: url, title: file.title ?? 'Text')));
+      return;
+    }
+    if (type != MediaFileType.audio) throw Exception('Unsupported file type');
+    if (_files == null) throw Exception('Files are not loaded');
+    final playbackContext = PlaybackContext(work: work, files: _files!, currentFile: file);
+    await _audioService.playWithContext(playbackContext);
   }
 
   /// 加载收藏夹列表

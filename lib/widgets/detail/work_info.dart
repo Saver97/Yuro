@@ -26,11 +26,7 @@ class WorkInfo extends StatelessWidget {
     if (keyword.isEmpty) return;
 
     AppLogger.debug('点击标签: $keyword');
-    Navigator.pushNamed(
-      context,
-      '/search',
-      arguments: keyword,
-    );
+    Navigator.pushNamed(context, '/search', arguments: {'initialTags': [keyword]});
   }
 
   @override

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:asmrapp/data/models/works/work.dart';
 import 'package:asmrapp/widgets/common/tag_chip.dart';
 import 'package:asmrapp/widgets/detail/work_stats_info.dart';
@@ -15,11 +15,11 @@ class WorkInfoHeader extends StatelessWidget {
   void _onTagTap(BuildContext context, String keyword) {
     if (keyword.isEmpty) return;
 
-    AppLogger.debug('点击标签: $keyword');
+    AppLogger.debug('鐐瑰嚮鏍囩: $keyword');
     Navigator.pushNamed(
       context,
       '/search',
-      arguments: keyword,
+      arguments: {'initialTags': [keyword]},
     );
   }
 
@@ -56,7 +56,7 @@ class WorkInfoHeader extends StatelessWidget {
             ),
             if (work.hasSubtitle == true)
               TagChip(
-                text: '字幕',
+                text: '瀛楀箷',
                 backgroundColor: Colors.blue.withOpacity(0.2),
                 textColor: Colors.blue[700],
               ),

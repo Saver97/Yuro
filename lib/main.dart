@@ -42,9 +42,14 @@ class MyApp extends StatelessWidget {
             routes: {
               // '/player': (context) => const PlayerScreen(),
               '/search': (context) {
-                final keyword =
-                    ModalRoute.of(context)?.settings.arguments as String?;
-                return SearchScreen(initialKeyword: keyword);
+                final args = ModalRoute.of(context)?.settings.arguments;
+                if (args is Map) {
+                  return SearchScreen(
+                    initialKeyword: args['initialKeyword'] as String?,
+                    initialTags: ((args['initialTags'] as List?) ?? const []).whereType<String>().toList(),
+                  );
+                }
+                return SearchScreen(initialKeyword: args as String?);
               },
             },
           );

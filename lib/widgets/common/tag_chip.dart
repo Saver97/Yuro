@@ -23,7 +23,11 @@ class TagChip extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         decoration: BoxDecoration(
           color: backgroundColor ?? Theme.of(context).colorScheme.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(4),
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(
+            color: (backgroundColor ?? Theme.of(context).colorScheme.surfaceContainerHighest)
+                .withOpacity(0.35),
+          ),
         ),
         child: Text(
           text,
