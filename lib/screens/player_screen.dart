@@ -90,6 +90,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
                         tag: 'mini-player-cover',
                         child: PlayerCover(
                           coverUrl: _viewModel.currentTrackInfo?.coverUrl,
+                          isPlaying: _viewModel.isPlaying,
                         ),
                       ),
                     ),
@@ -137,16 +138,36 @@ class _PlayerScreenState extends State<PlayerScreen> {
 
   Widget _buildPlayerBackdrop() {
     final cover = _viewModel.currentTrackInfo?.coverUrl;
+    final colorScheme = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Stack(fit: StackFit.expand, children: [
       if (cover != null && cover.isNotEmpty)
         ImageFiltered(
-          imageFilter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
-          child: Image.network(cover, fit: BoxFit.cover),
+          imageFilter: ImageFilter.blur(sigmaX: 30, sigmaY: 30),
+          child: Image.network(
+            cover,
+            fit: BoxFit.cover,
+            filterQuality: FilterQuality.low,
+            gaplessPlayback: true,
+          ),
         ),
-      DecoratedBox(decoration: BoxDecoration(
-        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
-          colors: [Theme.of(context).colorScheme.surface.withOpacity(.72), Theme.of(context).scaffoldBackgroundColor.withOpacity(.98)]),
-      )),
+      DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: isDark
+                ? [
+                    colorScheme.surface.withOpacity(.52),
+                    Theme.of(context).scaffoldBackgroundColor.withOpacity(.96),
+                  ]
+                : [
+                    colorScheme.surface.withOpacity(.78),
+                    Theme.of(context).scaffoldBackgroundColor.withOpacity(.98),
+                  ],
+          ),
+        ),
+      ),
     ]);
   }
 
@@ -205,7 +226,12 @@ class _PlayerScreenState extends State<PlayerScreen> {
         elevation: 0,
       ),
       body: Stack(children: [
-        Positioned.fill(child: _buildPlayerBackdrop()),
+        Positioned.fill(
+          child: ListenableBuilder(
+            listenable: _viewModel,
+            builder: (context, _) => _buildPlayerBackdrop(),
+          ),
+        ),
         SafeArea(child: Column(
           children: [
             Expanded(
@@ -238,4 +264,3 @@ class _PlayerScreenState extends State<PlayerScreen> {
     );
   }
 }
-

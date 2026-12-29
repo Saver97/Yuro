@@ -49,6 +49,17 @@ class SettingsScreen extends StatelessWidget {
     }
   }
 
+  IconData _themeModeIcon(ThemeMode mode) {
+    switch (mode) {
+      case ThemeMode.system:
+        return Icons.brightness_auto_outlined;
+      case ThemeMode.light:
+        return Icons.light_mode_outlined;
+      case ThemeMode.dark:
+        return Icons.dark_mode_outlined;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final wakeLock = GetIt.I<WakeLockController>();
@@ -76,30 +87,48 @@ class SettingsScreen extends StatelessWidget {
           _sectionTitle(context, '外观与主题'),
           Consumer<ThemeController>(
             builder: (context, theme, _) => Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                for (final mode in ThemeMode.values)
-                  RadioListTile<ThemeMode>(
-                    title: Text(_themeModeName(mode)),
-                    value: mode,
-                    groupValue: theme.themeMode,
-                    onChanged: (value) {
-                      if (value != null) theme.setThemeMode(value);
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                  child: SegmentedButton<ThemeMode>(
+                    segments: [
+                      for (final mode in ThemeMode.values)
+                        ButtonSegment<ThemeMode>(
+                          value: mode,
+                          icon: Icon(_themeModeIcon(mode), size: 18),
+                          label: Text(_themeModeName(mode)),
+                        ),
+                    ],
+                    selected: {theme.themeMode},
+                    showSelectedIcon: false,
+                    onSelectionChanged: (selection) {
+                      if (selection.isNotEmpty) {
+                        theme.setThemeMode(selection.first);
+                      }
                     },
                   ),
-                const ListTile(title: Text('主题色')),
-                ...List.generate(
-                  ThemeController.seedColors.length,
-                  (index) => ListTile(
-                    leading: CircleAvatar(
-                      radius: 14,
-                      backgroundColor: ThemeController.seedColors[index],
-                    ),
-                    title: Text(ThemeController.seedNames[index]),
-                    trailing: theme.seedIndex == index
-                        ? const Icon(Icons.check)
-                        : null,
-                    onTap: () => theme.setThemeSeed(index),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 18, 16, 8),
+                  child: Text(
+                    '主题色',
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          fontWeight: FontWeight.w600,
+                        ),
                   ),
+                ),
+                _buildPresetSelector(context, theme),
+                SwitchListTile.adaptive(
+                  secondary: Icon(
+                    Icons.contrast_outlined,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                  title: const Text('纯黑 OLED'),
+                  subtitle: const Text('深色模式下使用纯黑背景，减少 OLED 功耗'),
+                  value: theme.pureBlackDark,
+                  onChanged: theme.setPureBlackDark,
                 ),
               ],
             ),
@@ -133,6 +162,77 @@ class SettingsScreen extends StatelessWidget {
           ),
           const SizedBox(height: 24),
         ],
+      ),
+    );
+  }
+
+  Widget _buildPresetSelector(BuildContext context, ThemeController theme) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return SizedBox(
+      height: 108,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        itemCount: ThemeController.presets.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 12),
+        itemBuilder: (context, index) {
+          final preset = ThemeController.presets[index];
+          final selected = theme.themePreset == preset;
+          final color = ThemeController.seedColors[index];
+          return InkWell(
+            borderRadius: BorderRadius.circular(16),
+            onTap: () => theme.setThemePreset(preset),
+            child: SizedBox(
+              width: 68,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    width: selected ? 52 : 46,
+                    height: selected ? 52 : 46,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: color,
+                      border: Border.all(
+                        color: selected
+                            ? colorScheme.onSurface
+                            : colorScheme.outlineVariant,
+                        width: selected ? 3 : 1,
+                      ),
+                      boxShadow: selected
+                          ? [
+                              BoxShadow(
+                                color: color.withOpacity(0.32),
+                                blurRadius: 12,
+                                offset: const Offset(0, 4),
+                              ),
+                            ]
+                          : null,
+                    ),
+                    child: selected
+                        ? Icon(
+                            Icons.check,
+                            color: color.computeLuminance() > 0.45
+                                ? Colors.black87
+                                : Colors.white,
+                            size: 24,
+                          )
+                        : null,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    ThemeController.presetNames[index],
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.labelMedium,
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
       ),
     );
   }

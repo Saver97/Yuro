@@ -38,6 +38,19 @@ class SearchViewModel extends ChangeNotifier {
   List<TagItem> _tags = [];
   List<TagItem> get tags => List.unmodifiable(_tags);
   final _prefs = GetIt.I<SharedPreferences>();
+  int _searchRequestId = 0;
+
+  /// Builds the API query in one place so include/exclude combinations remain
+  /// stable when tags are applied as a batch.
+  static String buildSearchQuery(
+    String keyword,
+    Iterable<String> included,
+    Iterable<String> excluded,
+  ) => [
+    keyword.trim(),
+    ...included.map((tag) => '\$tag:$tag\$'),
+    ...excluded.map((tag) => '\$-tag:$tag\$'),
+  ].where((part) => part.isNotEmpty).join(' ');
 
   Future<void> loadTags() async {
     try {
@@ -58,11 +71,7 @@ class SearchViewModel extends ChangeNotifier {
       ..addAll(tags);
     if (_keyword.isNotEmpty || _includedTags.isNotEmpty) search(query);
   }
-  String get query => [
-    _keyword.trim(),
-    ..._includedTags.map((tag) => '\$tag:$tag\$'),
-    ..._excludedTags.map((tag) => '\$-tag:$tag\$'),
-  ].where((part) => part.isNotEmpty).join(' ');
+  String get query => buildSearchQuery(_keyword, _includedTags, _excludedTags);
   void toggleSubtitle() { _hasSubtitle = !_hasSubtitle; notifyListeners(); if (query.isNotEmpty) search(query); }
   void setOrder(String order, String sort) { _order = order; _sort = sort; notifyListeners(); if (query.isNotEmpty) search(query); }
   void setTag(String tag, {bool excluded = false}) {
@@ -73,21 +82,47 @@ class SearchViewModel extends ChangeNotifier {
     notifyListeners();
     if (query.isNotEmpty) search(query);
   }
+  void setTags({required Iterable<String> included, required Iterable<String> excluded}) {
+    _includedTags
+      ..clear()
+      ..addAll(included);
+    _excludedTags
+      ..clear()
+      ..addAll(excluded.where((tag) => !_includedTags.contains(tag)));
+    notifyListeners();
+    if (query.isNotEmpty) search(query);
+  }
   void clearTag(String tag, {bool excluded = false}) { (excluded ? _excludedTags : _includedTags).remove(tag); notifyListeners(); if (query.isNotEmpty) search(query); }
   Future<void> search(String value, {int page = 1}) async {
+    final requestId = ++_searchRequestId;
     final next = value.trim();
     if (next.isNotEmpty && next != query && !_includedTags.any((tag) => next == '\$tag:$tag\$')) _keyword = next;
     final request = query;
-    if (request.isEmpty) { _works = []; _pagination = null; notifyListeners(); return; }
+    if (request.isEmpty) {
+      _works = [];
+      _pagination = null;
+      _isLoading = false;
+      notifyListeners();
+      return;
+    }
     _isLoading = true; _error = null; notifyListeners();
     try {
       final response = await _apiService.searchWorks(keyword: request, page: page, order: _order, sort: _sort, hasSubtitle: _hasSubtitle);
+      if (requestId != _searchRequestId) return;
       _works = response.works; _pagination = response.pagination; _currentPage = page;
       _history = [request, ..._history.where((item) => item != request)].take(15).toList();
       await _prefs.setStringList('search.history', _history);
-    } catch (e) { _error = e.toString(); AppLogger.error('search failed', e); }
-    finally { _isLoading = false; notifyListeners(); }
+    } catch (e) {
+      if (requestId != _searchRequestId) return;
+      _error = e.toString();
+      AppLogger.error('search failed', e);
+    } finally {
+      if (requestId == _searchRequestId) {
+        _isLoading = false;
+        notifyListeners();
+      }
+    }
   }
   Future<void> loadPage(int page) async { if (query.isNotEmpty) await search(query, page: page); }
-  void clear() { _works = []; _keyword = ''; _includedTags.clear(); _excludedTags.clear(); _error = null; _pagination = null; _currentPage = 1; notifyListeners(); }
+  void clear() { _searchRequestId++; _works = []; _keyword = ''; _includedTags.clear(); _excludedTags.clear(); _error = null; _pagination = null; _currentPage = 1; _isLoading = false; notifyListeners(); }
 }

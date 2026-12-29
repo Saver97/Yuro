@@ -20,8 +20,12 @@ class WorkCover extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget content = Stack(
-      children: [
+    final theme = Theme.of(context);
+    final scaffold = theme.scaffoldBackgroundColor;
+    Widget content = ClipRRect(
+      borderRadius: const BorderRadius.vertical(bottom: Radius.circular(24)),
+      child: Stack(
+        children: [
         AspectRatio(
           aspectRatio: 195 / 146,
           child: CachedNetworkImage(
@@ -31,14 +35,32 @@ class WorkCover extends StatelessWidget {
             height: double.infinity,
           ),
         ),
+        Positioned.fill(
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  stops: const [0.56, .9, 1],
+                  colors: [
+                    Colors.transparent,
+                    scaffold.withOpacity(.45),
+                    scaffold,
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
         Positioned(
-          left: 8,
-          top: 8,
+          left: 12,
+          top: 12,
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
             decoration: BoxDecoration(
-              color: Colors.black.withOpacity(0.7),
-              borderRadius: BorderRadius.circular(4),
+              color: Colors.black.withOpacity(.58),
+              borderRadius: BorderRadius.circular(999),
             ),
             child: Text(
               sourceId,
@@ -49,15 +71,15 @@ class WorkCover extends StatelessWidget {
             ),
           ),
         ),
-        if (releaseDate != null)
+        if (releaseDate != null && releaseDate!.isNotEmpty)
           Positioned(
-            right: 8,
-            bottom: 8,
+            right: 12,
+            bottom: 16,
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
               decoration: BoxDecoration(
-                color: Colors.black.withOpacity(0.7),
-                borderRadius: BorderRadius.circular(4),
+                color: Colors.black.withOpacity(.58),
+                borderRadius: BorderRadius.circular(999),
               ),
               child: Text(
                 releaseDate!,
@@ -68,7 +90,8 @@ class WorkCover extends StatelessWidget {
               ),
             ),
           ),
-      ],
+        ],
+      ),
     );
 
     if (heroTag != null) {

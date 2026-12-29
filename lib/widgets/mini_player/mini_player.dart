@@ -65,20 +65,29 @@ class MiniPlayer extends StatelessWidget {
             height: height + 8,
             margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface,
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: Theme.of(context).colorScheme.outlineVariant.withOpacity(.35)),
+              border: Border.all(
+                color: Theme.of(context).colorScheme.outlineVariant.withOpacity(.35),
+              ),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.1),
-                  blurRadius: 4,
-                  offset: const Offset(0, -1),
+                  color: Theme.of(context).colorScheme.shadow.withOpacity(.16),
+                  blurRadius: 18,
+                  spreadRadius: 1,
+                  offset: const Offset(0, 6),
                 ),
               ],
             ),
-            child: Column(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(18),
+              child: ColoredBox(
+                color: Theme.of(context).colorScheme.surface,
+                child: Column(
               children: [
-                const MiniPlayerProgress(),
+                const SizedBox(
+                  height: 2,
+                  child: MiniPlayerProgress(),
+                ),
                 Expanded(
                   child: Row(
                     children: [
@@ -113,6 +122,8 @@ class MiniPlayer extends StatelessWidget {
                   ),
                 ),
               ],
+                ),
+              ),
             ),
           ),
         );
@@ -120,4 +131,3 @@ class MiniPlayer extends StatelessWidget {
     );
   }
 }
-

@@ -19,8 +19,16 @@ class WorkFilesList extends StatelessWidget {
     // 重置文件夹展开状态
     WorkFolderItem.resetExpandState();
     
+    final theme = Theme.of(context);
     return Card(
       margin: const EdgeInsets.all(8),
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(
+          color: theme.colorScheme.outlineVariant.withOpacity(.35),
+        ),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -35,7 +43,7 @@ class WorkFilesList extends StatelessWidget {
           ),
           Divider(
             height: 1,
-            color: Theme.of(context).colorScheme.surfaceVariant,
+            color: theme.colorScheme.outlineVariant.withOpacity(.35),
           ),
           ...files.children
                   ?.map((child) => child.type == 'folder'

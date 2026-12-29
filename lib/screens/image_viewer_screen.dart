@@ -3,6 +3,7 @@ import 'package:asmrapp/data/models/files/child.dart';
 import 'package:asmrapp/utils/media_file_type.dart';
 import 'package:asmrapp/data/services/api_service.dart';
 import 'package:get_it/get_it.dart';
+import 'dart:typed_data';
 
 class ImageViewerScreen extends StatefulWidget {
   final List<Child> images;
@@ -16,6 +17,7 @@ class ImageViewerScreen extends StatefulWidget {
 class _ImageViewerScreenState extends State<ImageViewerScreen> {
   late final PageController _controller;
   late int _index;
+  final Map<int, Future<Uint8List>> _loads = {};
   @override
   void initState() {
     super.initState();
@@ -24,13 +26,20 @@ class _ImageViewerScreenState extends State<ImageViewerScreen> {
   }
   @override
   void dispose() { _controller.dispose(); super.dispose(); }
+  Future<Uint8List> _load(int index) {
+    return _loads[index] ??= GetIt.I<ApiService>().getMediaBytes(mediaUrlOf(widget.images[index])!);
+  }
+  void _retry(int index) {
+    _loads.remove(index);
+    setState(() {});
+  }
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: Colors.black,
     appBar: AppBar(
       backgroundColor: Colors.black,
       foregroundColor: Colors.white,
-      title: Text('${_index + 1} / ${widget.images.length}'),
+      title: Text('${widget.images[_index].title ?? '图片'} · ${_index + 1} / ${widget.images.length}'),
     ),
     body: PageView.builder(
       controller: _controller,
@@ -44,10 +53,16 @@ class _ImageViewerScreenState extends State<ImageViewerScreen> {
           child: Center(
             child: url == null
                 ? const Icon(Icons.broken_image, color: Colors.white, size: 64)
-                : FutureBuilder(
-                    future: GetIt.I<ApiService>().getMediaBytes(url),
+                : FutureBuilder<Uint8List>(
+                    future: _load(index),
                     builder: (_, snapshot) => snapshot.hasError
-                        ? const Icon(Icons.broken_image, color: Colors.white, size: 64)
+                        ? Column(mainAxisSize: MainAxisSize.min, children: [
+                            const Icon(Icons.broken_image, color: Colors.white, size: 64),
+                            const SizedBox(height: 12),
+                            const Text('图片加载失败', style: TextStyle(color: Colors.white)),
+                            const SizedBox(height: 8),
+                            FilledButton.icon(onPressed: () => _retry(index), icon: const Icon(Icons.refresh), label: const Text('重试')),
+                          ])
                         : !snapshot.hasData
                             ? const Center(child: CircularProgressIndicator())
                             : Image.memory(snapshot.data!, fit: BoxFit.contain)),
@@ -57,4 +72,3 @@ class _ImageViewerScreenState extends State<ImageViewerScreen> {
     ),
   );
 }
-

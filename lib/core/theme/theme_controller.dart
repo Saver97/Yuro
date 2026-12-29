@@ -1,15 +1,27 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'app_colors.dart';
 
 class ThemeController extends ChangeNotifier {
   static const String _themeKey = 'theme_mode';
-  static const String _seedKey = 'theme_seed';
-  static const seedColors = <Color>[Color(0xFF6750A4), Color(0xFF9C416B), Color(0xFF006874), Color(0xFF795900), Color(0xFF415F91)];
-  static const seedNames = <String>['薰衣草紫', '樱花粉', '海盐青', '琥珀金', '晴空蓝'];
+  static const String _presetKey = 'theme_preset';
+  static const String _legacySeedKey = 'theme_seed';
+  static const String _pureBlackKey = 'pure_black_dark';
+
+  static const List<ThemePreset> presets = ThemePreset.values;
+  static const List<String> presetNames = AppColors.presetNames;
+  static const List<Color> seedColors = [
+    Color(0xFFC96B8B),
+    Color(0xFF4F8A8B),
+    Color(0xFFB87A4B),
+    Color(0xFF8A79C9),
+    Color(0xFF6B7280),
+  ];
+  static const List<String> seedNames = presetNames;
+
   final SharedPreferences _prefs;
 
   ThemeController(this._prefs) {
-    // 从持久化存储加载主题模式
     final savedThemeMode = _prefs.getString(_themeKey);
     if (savedThemeMode != null) {
       _themeMode = ThemeMode.values.firstWhere(
@@ -17,41 +29,67 @@ class ThemeController extends ChangeNotifier {
         orElse: () => ThemeMode.system,
       );
     }
-    _seedIndex = _prefs.getInt(_seedKey) ?? 0;
-    if (_seedIndex < 0 || _seedIndex >= seedColors.length) _seedIndex = 0;
+
+    final savedPreset = _prefs.getString(_presetKey);
+    if (savedPreset != null) {
+      _themePreset = ThemePreset.values.firstWhere(
+        (preset) => preset.name == savedPreset || preset.toString() == savedPreset,
+        orElse: () => ThemePreset.sakuraMist,
+      );
+    } else {
+      final legacyIndex = _prefs.getInt(_legacySeedKey) ?? 0;
+      final safeIndex = legacyIndex.clamp(0, ThemePreset.values.length - 1) as int;
+      _themePreset = ThemePreset.values[safeIndex];
+    }
+    _pureBlackDark = _prefs.getBool(_pureBlackKey) ?? false;
   }
 
   ThemeMode _themeMode = ThemeMode.system;
-  int _seedIndex = 0;
+  ThemePreset _themePreset = ThemePreset.sakuraMist;
+  bool _pureBlackDark = false;
 
   ThemeMode get themeMode => _themeMode;
-  int get seedIndex => _seedIndex;
-  Color get seedColor => seedColors[_seedIndex];
-  String get seedName => seedNames[_seedIndex];
+  ThemePreset get themePreset => _themePreset;
+  int get presetIndex => _themePreset.index;
+  String get presetName => presetNames[_themePreset.index];
+  bool get pureBlackDark => _pureBlackDark;
 
-  Future<void> setThemeSeed(int index) async {
-    if (index < 0 || index >= seedColors.length || index == _seedIndex) return;
-    _seedIndex = index;
+  int get seedIndex => presetIndex;
+  Color get seedColor => AppColors.paletteFor(_themePreset).primary;
+  String get seedName => presetName;
+
+  Future<void> setThemePreset(ThemePreset preset) async {
+    if (_themePreset == preset) return;
+    _themePreset = preset;
     notifyListeners();
-    await _prefs.setInt(_seedKey, index);
+    await _prefs.setString(_presetKey, preset.name);
+    await _prefs.setInt(_legacySeedKey, preset.index);
   }
 
-  // 切换主题模式
+  Future<void> setThemePresetIndex(int index) async {
+    if (index < 0 || index >= presets.length) return;
+    await setThemePreset(presets[index]);
+  }
+
+  Future<void> setThemeSeed(int index) => setThemePresetIndex(index);
+
+  Future<void> setPureBlackDark(bool enabled) async {
+    if (_pureBlackDark == enabled) return;
+    _pureBlackDark = enabled;
+    notifyListeners();
+    await _prefs.setBool(_pureBlackKey, enabled);
+  }
+
   Future<void> setThemeMode(ThemeMode mode) async {
     if (_themeMode == mode) return;
-
     _themeMode = mode;
     notifyListeners();
-
-    // 保存到持久化存储
     await _prefs.setString(_themeKey, mode.toString());
   }
 
-  // 切换到下一个主题模式
   Future<void> toggleThemeMode() async {
     final modes = ThemeMode.values;
     final currentIndex = modes.indexOf(_themeMode);
-    final nextIndex = (currentIndex + 1) % modes.length;
-    await setThemeMode(modes[nextIndex]);
+    await setThemeMode(modes[(currentIndex + 1) % modes.length]);
   }
 }

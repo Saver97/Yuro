@@ -2,6 +2,7 @@ import 'package:asmrapp/data/models/playlists_with_exist_statu/pagination.dart';
 import 'package:asmrapp/data/models/playlists_with_exist_statu/playlist.dart';
 import 'package:get_it/get_it.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:asmrapp/data/models/files/files.dart';
 import 'package:asmrapp/data/models/files/child.dart';
 import 'package:asmrapp/data/models/works/work.dart';
@@ -142,6 +143,15 @@ class DetailViewModel extends ChangeNotifier {
     }
     if (type == MediaFileType.text) {
       if (context.mounted) await Navigator.of(context).push(MaterialPageRoute(builder: (_) => TextViewerScreen(url: url, title: file.title ?? 'Text')));
+      return;
+    }
+    if (type == MediaFileType.other) {
+      await Clipboard.setData(ClipboardData(text: url));
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('暂不支持此文件类型，链接已复制，可用外部播放器打开')),
+        );
+      }
       return;
     }
     if (type != MediaFileType.audio) throw Exception('Unsupported file type');
@@ -303,4 +313,3 @@ class DetailViewModel extends ChangeNotifier {
     super.dispose();
   }
 }
-

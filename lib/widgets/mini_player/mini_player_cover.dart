@@ -14,12 +14,12 @@ class MiniPlayerCover extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (coverUrl == null) {
+    if (coverUrl == null || coverUrl!.isEmpty) {
       return _buildEmptyPlaceholder();
     }
 
     return ClipRRect(
-      borderRadius: BorderRadius.circular(4),
+      borderRadius: BorderRadius.circular(12),
       child: CachedNetworkImage(
         imageUrl: coverUrl!,
         width: size,
@@ -36,10 +36,24 @@ class MiniPlayerCover extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: Colors.grey[200],
-        borderRadius: BorderRadius.circular(4),
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(12),
       ),
-      child: const Icon(Icons.music_note, color: Colors.grey),
+      child: Builder(
+        builder: (context) {
+          final colorScheme = Theme.of(context).colorScheme;
+          return DecoratedBox(
+            decoration: BoxDecoration(
+              color: colorScheme.primaryContainer,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(
+              Icons.music_note,
+              color: colorScheme.onPrimaryContainer,
+            ),
+          );
+        },
+      ),
     );
   }
 
@@ -52,7 +66,7 @@ class MiniPlayerCover extends StatelessWidget {
         height: size,
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(4),
+          borderRadius: BorderRadius.circular(12),
         ),
       ),
     );
@@ -63,10 +77,13 @@ class MiniPlayerCover extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: Colors.grey[300],
-        borderRadius: BorderRadius.circular(4),
+        color: Theme.of(context).colorScheme.errorContainer,
+        borderRadius: BorderRadius.circular(12),
       ),
-      child: const Icon(Icons.broken_image, color: Colors.grey),
+      child: Icon(
+        Icons.broken_image,
+        color: Theme.of(context).colorScheme.onErrorContainer,
+      ),
     );
   }
 }

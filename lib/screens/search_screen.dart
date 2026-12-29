@@ -33,10 +33,10 @@ class _SearchScreenContentState extends State<SearchScreenContent> {
     final vm = context.read<SearchViewModel>();
     final result = await showModalBottomSheet<Map<String, List<String>>>(context: context, isScrollControlled: true, builder: (_) => TagSelectorSheet(tags: vm.tags, included: vm.includedTags.toSet(), excluded: vm.excludedTags.toSet()));
     if (!mounted || result == null) return;
-    vm.clear();
-    for (final tag in result['included'] ?? const <String>[]) vm.setTag(tag);
-    for (final tag in result['excluded'] ?? const <String>[]) vm.setTag(tag, excluded: true);
-    vm.search(_controller.text);
+    vm.setTags(
+      included: result['included'] ?? const <String>[],
+      excluded: result['excluded'] ?? const <String>[],
+    );
   }
   @override
   Widget build(BuildContext context) => Scaffold(body: Column(children: [

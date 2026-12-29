@@ -19,13 +19,16 @@ class WorkCard extends StatelessWidget {
     
     return Card(
       clipBehavior: Clip.antiAlias,
-      elevation: isDark ? 0 : 2,
+      elevation: isDark ? 0 : 3,
+      shadowColor: Theme.of(context).colorScheme.shadow.withOpacity(.14),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-        side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant.withOpacity(.35)),
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(
+          color: Theme.of(context).colorScheme.outlineVariant.withOpacity(.35),
+        ),
       ),
-      color: isDark 
-          ? Theme.of(context).colorScheme.surfaceVariant
+      color: isDark
+          ? Theme.of(context).colorScheme.surfaceContainerLow
           : Theme.of(context).colorScheme.surface,
       child: InkWell(
         onTap: onTap,
@@ -36,6 +39,8 @@ class WorkCard extends StatelessWidget {
               imageUrl: work.mainCoverUrl ?? '',
               workId: work.id ?? 0,
               sourceId: work.sourceId ?? '',
+              duration: work.duration,
+              hasSubtitle: work.hasSubtitle == true,
             ),
             Expanded(
               child: WorkInfoSection(work: work),
@@ -46,4 +51,3 @@ class WorkCard extends StatelessWidget {
     );
   }
 }
-

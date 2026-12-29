@@ -143,40 +143,54 @@ class _PlayerLyricViewState extends State<PlayerLyricView> {
             }
             return false;
           },
-          child: ScrollablePositionedList.builder(
-            itemCount: subtitleList.subtitles.length,
-            itemScrollController: _itemScrollController,
-            itemPositionsListener: _itemPositionsListener,
-            padding: EdgeInsets.symmetric(
-              vertical: screenHeight * 0.3,
-              horizontal: baseUnit * 0.8,
+          child: ShaderMask(
+            blendMode: BlendMode.dstIn,
+            shaderCallback: (bounds) => const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Colors.transparent,
+                Colors.white,
+                Colors.white,
+                Colors.transparent,
+              ],
+              stops: [0.0, 0.16, 0.84, 1.0],
+            ).createShader(bounds),
+            child: ScrollablePositionedList.builder(
+              itemCount: subtitleList.subtitles.length,
+              itemScrollController: _itemScrollController,
+              itemPositionsListener: _itemPositionsListener,
+              padding: EdgeInsets.symmetric(
+                vertical: screenHeight * 0.3,
+                horizontal: baseUnit * 0.8,
+              ),
+              itemBuilder: (context, index) {
+                final subtitle = subtitleList.subtitles[index];
+                final isActive = currentSubtitle?.subtitle == subtitle;
+                
+                return Padding(
+                  padding: EdgeInsets.symmetric(
+                    vertical: baseUnit * 0.35,
+                  ),
+                  child: LyricLine(
+                    subtitle: subtitle,
+                    isActive: isActive,
+                    opacity: isActive ? 1.0 : 0.5,
+                    onTap: () async {
+                      widget.onScrollStateChanged(false);
+                      
+                      await _viewModel.seek(subtitle.start);
+                      
+                      Future.delayed(const Duration(milliseconds: 500), () {
+                        if (mounted) {
+                          widget.onScrollStateChanged(true);
+                        }
+                      });
+                    },
+                  ),
+                );
+              },
             ),
-            itemBuilder: (context, index) {
-              final subtitle = subtitleList.subtitles[index];
-              final isActive = currentSubtitle?.subtitle == subtitle;
-              
-              return Padding(
-                padding: EdgeInsets.symmetric(
-                  vertical: baseUnit * 0.35,
-                ),
-                child: LyricLine(
-                  subtitle: subtitle,
-                  isActive: isActive,
-                  opacity: isActive ? 1.0 : 0.5,
-                  onTap: () async {
-                    widget.onScrollStateChanged(false);
-                    
-                    await _viewModel.seek(subtitle.start);
-                    
-                    Future.delayed(const Duration(milliseconds: 500), () {
-                      if (mounted) {
-                        widget.onScrollStateChanged(true);
-                      }
-                    });
-                  },
-                ),
-              );
-            },
           ),
         );
       },

@@ -33,27 +33,7 @@ class WorkInfoSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           WorkTitle(work: work),
-          const SizedBox(height: 4),
-          Row(
-            children: [
-              if (work.duration != null) ...[
-                Icon(
-                  Icons.access_time,
-                  size: 14,
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-                const SizedBox(width: 4),
-                Text(
-                  _formatDuration(work.duration),
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        fontSize: 12,
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                ),
-              ],
-            ],
-          ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           WorkTagsPanel(work: work),
           const SizedBox(height: 4),
           const Spacer(),

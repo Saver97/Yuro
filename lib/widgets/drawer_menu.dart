@@ -46,27 +46,30 @@ class DrawerMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     return Drawer(
-      backgroundColor: Theme.of(context).colorScheme.surface,
+      backgroundColor: colorScheme.surface,
       child: ListTileTheme(
         style: ListTileStyle.drawer,
         child: ListView(
           padding: EdgeInsets.zero,
           children: [
-            Theme(
-              data: Theme.of(context).copyWith(
-                dividerTheme: const DividerThemeData(color: Colors.transparent),
-              ),
-              child: const DrawerHeader(
-                decoration: BoxDecoration(
-                  color: Colors.deepPurple,
+            DrawerHeader(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [colorScheme.primaryContainer, colorScheme.surface],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
                 ),
+              ),
+              child: Align(
+                alignment: Alignment.bottomLeft,
                 child: Text(
                   Strings.appName,
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 24,
-                  ),
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                        color: colorScheme.onPrimaryContainer,
+                        fontWeight: FontWeight.w700,
+                      ),
                 ),
               ),
             ),
@@ -92,20 +95,16 @@ class DrawerMenu extends StatelessWidget {
                 );
               },
             ),
-
             ListTile(
               leading: const Icon(Icons.favorite),
               title: const Text(Strings.favorites),
               onTap: () {
                 Navigator.pop(context);
-                // 检查用户是否已登录
                 final authVM = context.read<AuthViewModel>();
                 if (!authVM.isLoggedIn) {
-                  // 如果未登录，显示登录对话框
                   _showLoginDialog(context);
                   return;
                 }
-                // 导航到收藏页面
                 Navigator.push(
                   context,
                   MaterialPageRoute(
@@ -138,16 +137,16 @@ class DrawerMenu extends StatelessWidget {
                 );
               },
             ),
-              Divider(
-                color: Theme.of(context).colorScheme.surfaceVariant,
-                height: 1,
-              ),
+            Divider(
+              color: colorScheme.outlineVariant.withOpacity(0.6),
+              height: 1,
+            ),
             Consumer<ThemeController>(
               builder: (context, themeController, _) {
                 return ListTile(
                   leading: Icon(_getThemeIcon(themeController.themeMode)),
                   title: Text(_getThemeText(themeController.themeMode)),
-                  subtitle: Text('配色：${themeController.seedName}'),
+                  subtitle: Text('配色：${themeController.presetName}'),
                   onTap: () => _showThemeOptions(context, themeController),
                 );
               },
@@ -194,17 +193,57 @@ class DrawerMenu extends StatelessWidget {
   void _showThemeOptions(BuildContext context, ThemeController controller) {
     showModalBottomSheet<void>(
       context: context,
-      builder: (sheetContext) => SafeArea(child: ListView(shrinkWrap: true, children: [
-        const ListTile(title: Text('主题与配色'), subtitle: Text('选择 Material 3 颜色种子')),
-        for (var i = 0; i < ThemeController.seedColors.length; i++)
-          ListTile(
-            leading: CircleAvatar(backgroundColor: ThemeController.seedColors[i]),
-            title: Text(ThemeController.seedNames[i]),
-            trailing: i == controller.seedIndex ? const Icon(Icons.check) : null,
-            onTap: () { controller.setThemeSeed(i); Navigator.pop(sheetContext); },
+      showDragHandle: true,
+      builder: (sheetContext) => Consumer<ThemeController>(
+        builder: (context, theme, _) => SafeArea(
+          child: ListView(
+            shrinkWrap: true,
+            children: [
+              const ListTile(
+                title: Text('主题与配色'),
+                subtitle: Text('选择护眼主题与显示模式'),
+              ),
+              for (var i = 0; i < ThemeController.presets.length; i++)
+                ListTile(
+                  leading: CircleAvatar(
+                    backgroundColor: ThemeController.seedColors[i],
+                    child: i == theme.presetIndex
+                        ? Icon(
+                            Icons.check,
+                            color: ThemeController.seedColors[i]
+                                        .computeLuminance() >
+                                    0.45
+                                ? Colors.black87
+                                : Colors.white,
+                          )
+                        : null,
+                  ),
+                  title: Text(ThemeController.presetNames[i]),
+                  trailing: i == theme.presetIndex
+                      ? const Icon(Icons.check_circle_outline)
+                      : null,
+                  onTap: () => theme.setThemePresetIndex(i),
+                ),
+              const Divider(height: 1),
+              for (final mode in ThemeMode.values)
+                RadioListTile<ThemeMode>(
+                  title: Text(_getThemeText(mode)),
+                  value: mode,
+                  groupValue: theme.themeMode,
+                  onChanged: (value) {
+                    if (value != null) theme.setThemeMode(value);
+                  },
+                ),
+              SwitchListTile.adaptive(
+                title: const Text('纯黑 OLED'),
+                subtitle: const Text('深色模式下使用纯黑背景'),
+                value: theme.pureBlackDark,
+                onChanged: theme.setPureBlackDark,
+              ),
+            ],
           ),
-        ListTile(leading: const Icon(Icons.brightness_auto), title: const Text('切换明暗模式'), onTap: () { controller.toggleThemeMode(); Navigator.pop(sheetContext); }),
-      ])),
+        ),
+      ),
     );
   }
 }

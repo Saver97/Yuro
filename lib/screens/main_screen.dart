@@ -100,6 +100,7 @@ class _MainScreenState extends State<MainScreen> {
       ],
       child: Builder(
         builder: (context) {
+          final colorScheme = Theme.of(context).colorScheme;
           // 根据当前页面获取对应的总数
           final totalCount = _currentIndex == 1
               ? context.watch<HomeViewModel>().pagination?.totalCount
@@ -157,8 +158,10 @@ class _MainScreenState extends State<MainScreen> {
                 NavigationBar(
                   height: 60,
                   labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-                  backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
-                  indicatorColor: Theme.of(context).colorScheme.secondaryContainer,
+                  backgroundColor: colorScheme.surfaceContainer,
+                  indicatorColor: colorScheme.primaryContainer.withOpacity(
+                    Theme.of(context).brightness == Brightness.dark ? .72 : .9,
+                  ),
                   elevation: 0,
                   selectedIndex: _currentIndex,
                   onDestinationSelected: _onTabTapped,

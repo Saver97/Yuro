@@ -3,6 +3,8 @@ import 'package:asmrapp/data/models/mark_status.dart';
 import 'package:asmrapp/data/models/playlists_with_exist_statu/playlists_with_exist_statu.dart';
 import 'package:dio/dio.dart';
 import 'dart:typed_data';
+import 'dart:convert';
+import 'package:charset/charset.dart';
 import 'package:get_it/get_it.dart';
 import 'package:asmrapp/data/models/files/files.dart';
 import 'package:asmrapp/data/models/works/work.dart';
@@ -50,8 +52,21 @@ class ApiService {
   }
 
   Future<String> getTextContent(String url) async {
-    final response = await _dio.get<String>(url, options: Options(responseType: ResponseType.plain));
-    return response.data ?? '';
+    final response = await _dio.get<List<int>>(url, options: Options(responseType: ResponseType.bytes));
+    final bytes = response.data ?? const <int>[];
+    if (bytes.isEmpty) return '';
+    if (bytes.length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF) {
+      return utf8.decode(bytes.sublist(3));
+    }
+    try {
+      return utf8.decode(bytes);
+    } on FormatException {
+      try {
+        return shiftJis.decode(bytes);
+      } catch (error) {
+        throw FormatException('无法识别文本编码，请重试或使用 UTF-8/Shift-JIS 文件: $error');
+      }
+    }
   }
 
   /// 获取作品文件列表
@@ -520,4 +535,3 @@ class ApiService {
     }
   }
 }
-

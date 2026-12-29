@@ -13,8 +13,12 @@ class WorkTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       work.title ?? '',
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
       style: Theme.of(context).textTheme.titleMedium?.copyWith(
             fontSize: 14,
+            fontWeight: FontWeight.w600,
+            height: 1.25,
           ),
     );
   }
