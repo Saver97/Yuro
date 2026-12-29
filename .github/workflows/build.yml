@@ -90,7 +90,8 @@ jobs:
             exit 0
           fi
           while IFS= read -r line; do
-            if [[ "$line" == *"error ?"* || "$line" == *"ERROR"* ]]; then
+            trimmed="${line#${line%%[![:space:]]*}}"
+            if [[ "$trimmed" == error* || "$trimmed" == ERROR* ]]; then
               echo "::error title=flutter analyze::$line"
             fi
           done < analyze.log
