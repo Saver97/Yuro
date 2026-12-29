@@ -20,6 +20,7 @@ import '../../core/platform/i_lyric_overlay_controller.dart';
 import '../../core/platform/lyric_overlay_controller.dart';
 import '../../core/platform/lyric_overlay_manager.dart';
 import '../../core/platform/wakelock_controller.dart';
+import '../../data/repositories/tag_repository.dart';
 
 final getIt = GetIt.instance;
 
@@ -58,6 +59,7 @@ Future<void> setupServiceLocator() async {
   getIt.registerLazySingleton<ApiService>(
     () => ApiService(),
   );
+  getIt.registerLazySingleton<TagRepository>(() => TagRepository(getIt(), prefs));
 
   // 添加 AuthService 注册
   getIt.registerLazySingleton<AuthService>(
@@ -111,3 +113,4 @@ Future<void> setupSubtitleServices() async {
   // 初始化悬浮窗管理器
   await getIt<LyricOverlayManager>().initialize();
 }
+
